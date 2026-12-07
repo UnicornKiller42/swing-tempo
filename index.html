@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swing Tempo</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; background: #0b0b0b; color: #d8d8d8; }
+  body { font: 14px/1.35 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+  .page { max-width: 46ch; margin: 0 auto; padding: 16px 12px 40px; }
+  pre { margin: 0; font: inherit; white-space: pre; overflow-x: auto; }
+  .prose, .hint { white-space: pre-wrap; margin: 4px 0 10px; }
+  .hint { color: #888; }
+  .head { color: #fff; }
+  .label { color: #fff; margin-top: 14px; }
+  .figure { color: #9fd89f; margin: 12px 0 4px; }
+  .phase { color: #fff; margin-bottom: 12px; }
+  .result { min-height: 13em; }
+  .verdict { color: #fff; white-space: pre-wrap; margin: 12px 2ch 0; }
+  button {
+    font: inherit; color: #9fd89f; background: none; border: 0; padding: 4px 0;
+    margin-right: 1ch;
+  }
+  button:hover, button:focus { color: #fff; outline: none; }
+  button.big { color: #0b0b0b; background: #9fd89f; padding: 10px 1ch; margin: 6px 0 4px; }
+  .row { display: flex; flex-wrap: wrap; }
+  @media (max-width: 420px) { body { font-size: 12px; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="main.js"></script>
+<script>
+  var touch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+  var app = Elm.Main.init({ node: document.getElementById("app"), flags: { touch: touch } });
+  var listening = false;
+
+  function onMotion(e) {
+    var r = e.rotationRate;
+    if (!r || r.alpha == null) return;
+    app.ports.motion.send({ t: e.timeStamp, x: r.alpha || 0, y: r.beta || 0, z: r.gamma || 0 });
+  }
+
+  function startListening() {
+    if (!listening) { window.addEventListener("devicemotion", onMotion); listening = true; }
+    app.ports.sensor.send("on");
+  }
+
+  // Motion access must be asked for straight from the tap (iPhone rule).
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest("[data-motion]")) return;
+    if (typeof DeviceMotionEvent === "undefined") { app.ports.sensor.send("unsupported"); return; }
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+      DeviceMotionEvent.requestPermission().then(function (state) {
+        if (state === "granted") startListening(); else app.ports.sensor.send("denied");
+      }).catch(function () { app.ports.sensor.send("denied"); });
+    } else {
+      startListening();
+    }
+  });
+</script>
+</body>
+</html>
