@@ -3,6 +3,7 @@ port module Main exposing (main)
 import Browser
 import Browser.Events
 import Example exposing (Example)
+import History
 import Html exposing (Html, button, div, pre, text)
 import Html.Attributes exposing (attribute, class, id)
 import Html.Events exposing (onClick)
@@ -64,7 +65,7 @@ type alias Model =
     , liveSpeed : Float
     , playback : Maybe Playback
     , last : Maybe ( String, Result String Swing )
-    , history : List Float
+    , history : List History.Entry
     , angle : Float
     , phase : String
     }
@@ -102,6 +103,7 @@ type Msg
     | SensorStatus String
     | StartPhone
     | CheckData
+    | ClearHistory
     | Ignore
 
 
@@ -254,8 +256,20 @@ update msg model =
             else
                 ( model, Cmd.none )
 
+        ClearHistory ->
+            ( { model | history = [] }, Cmd.none )
+
         Ignore ->
             ( model, Cmd.none )
+
+
+shortName : String -> String
+shortName label =
+    if String.startsWith "example: " label then
+        "example " ++ String.dropLeft 9 label
+
+    else
+        label
 
 
 feed : List Sample -> Tempo.Detector -> Maybe (Result String Swing) -> ( Tempo.Detector, Maybe (Result String Swing) )
@@ -285,12 +299,7 @@ record label r model =
         Ok swing ->
             { model
                 | last = Just ( label, r )
-                , history =
-                    if label == "your swing" then
-                        List.take 8 (swing.ratio :: model.history)
-
-                    else
-                        model.history
+                , history = History.add { ratio = swing.ratio, name = shortName label } model.history
             }
 
         Err _ ->
@@ -389,6 +398,7 @@ view model =
         , pre [ class "figure" ] [ text (String.join "\n" (figure model.angle)) ]
         , pre [ class "phase" ] [ text ("  " ++ phaseLine model) ]
         , viewResult model
+        , viewHistory model
         ]
             ++ (if model.touch then
                     [ viewPhone model, viewExamples model ]
@@ -465,6 +475,19 @@ viewResult model =
                 ]
 
 
+viewHistory : Model -> Html Msg
+viewHistory model =
+    div [ class "history", id "history" ]
+        [ pre [ class "label" ] [ text "SESSION HISTORY" ]
+        , pre [ class "history-body" ] [ text (String.join "\n" (History.lines model.history)) ]
+        , if List.isEmpty model.history then
+            text ""
+
+          else
+            div [ class "row" ] [ button [ id "clear-history", onClick ClearHistory ] [ text "[ clear ]" ] ]
+        ]
+
+
 viewPhone : Model -> Html Msg
 viewPhone model =
     if not model.touch then
@@ -480,11 +503,6 @@ viewPhone model =
                 On ->
                     div [ class "prose" ]
                         [ text "Listening. Swing slowly back and through. The tempo shows after each swing."
-                        , if List.isEmpty model.history then
-                            text ""
-
-                          else
-                            pre [] [ text ("\nyour swings: " ++ String.join "  " (List.map fmt1 model.history)) ]
                         ]
 
                 Denied ->

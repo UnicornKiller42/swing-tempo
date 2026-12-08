@@ -7,6 +7,11 @@ compared with the downswing. Good golfers swing close to 3:1.
   phone firmly like a club grip and swing slowly back and through. After each
   swing the page shows the backswing and downswing times, the ratio, and a
   short read of how close it is to 3:1. Clear the space around you.
+- **Session history:** every swing that gets a tempo, your own or an
+  example, goes into the session history under the last swing: the last 10
+  swings newest first, a small chart from oldest to newest with the 3:1 line
+  marked, the average, and how many were on tempo (2.6:1 to 3.4:1).
+  `[ clear ]` empties it. It is kept in the page only and is gone on reload.
 - **On a laptop:** a laptop cannot feel a swing, so the page plays example
   swings instead. Press `1`, `2` or `3` (or click them) to play a smooth,
   rushed or slow swing.

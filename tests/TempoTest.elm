@@ -1,6 +1,7 @@
 port module TempoTest exposing (main)
 
 import Example
+import History
 import Tempo exposing (Sample)
 
 
@@ -133,6 +134,77 @@ otherChecks =
     ]
 
 
+hist : List Float -> List History.Entry
+hist ratios =
+    List.foldl (\r acc -> History.add { ratio = r, name = "swing" } acc) [] ratios
+
+
+historyChecks : List Check
+historyChecks =
+    let
+        three =
+            hist [ 3.0, 2.2, 4.4 ]
+
+        twelve =
+            hist (List.map toFloat (List.range 1 12))
+
+        block =
+            String.join "\n" (History.lines three)
+    in
+    [ ( "history keeps newest swing first"
+      , List.map .ratio three == [ 4.4, 2.2, 3.0 ]
+      )
+    , ( "history keeps only the last 10 (got " ++ String.fromInt (List.length twelve) ++ ")"
+      , List.length twelve == 10 && List.map .ratio twelve == [ 12, 11, 10, 9, 8, 7, 6, 5, 4, 3 ]
+      )
+    , ( "history average of 3.0, 2.2, 4.4 is 3.2 (got " ++ Debug.toString (History.average three) ++ ")"
+      , case History.average three of
+            Just a ->
+                near 0.0001 3.2 a
+
+            Nothing ->
+                False
+      )
+    , ( "history average of nothing is nothing", History.average [] == Nothing )
+    , ( "on-tempo band is 2.6 to 3.4 inclusive"
+      , List.map History.inBand [ 2.59, 2.6, 3.0, 3.4, 3.41 ] == [ False, True, True, True, False ]
+      )
+    , ( "on-tempo count of 3.0, 2.2, 4.4 is 1", History.onTempoCount three == 1 )
+    , ( "on-tempo count includes both edges", History.onTempoCount (hist [ 2.6, 3.4, 2.0 ]) == 2 )
+    , ( "history block shows average and on-tempo count"
+      , String.contains "average 3.2:1     on tempo 1 of 3" block
+      )
+    , ( "history block lists newest swing as #3 on top"
+      , case List.filter (String.contains ":1  ") (String.lines block) |> List.filter (String.contains "swing") of
+            first :: _ ->
+                String.contains "  3   4.4:1" first
+
+            [] ->
+                False
+      )
+    , ( "history chart marks one * per swing (got " ++ String.fromInt (List.sum (List.map (\l -> List.length (String.indexes "*" l)) (History.chart twelve))) ++ ")"
+      , List.sum (List.map (\l -> List.length (String.indexes "*" l)) (History.chart twelve)) == 10
+      )
+    , ( "history chart puts 5:1 above 1:1, oldest on the left"
+      , case List.filter (\l -> String.contains "|" l) (History.chart (hist [ 5.0, 1.0 ])) of
+            [ five, _, _, _, one ] ->
+                String.startsWith "  5 |* ." five && String.startsWith "  1 |. *" one
+
+            _ ->
+                False
+      )
+    , ( "history chart clamps ratios outside 1:1 to 5:1 to the edge, oldest on the left"
+      , case List.filter (\l -> String.contains "|" l) (History.chart (hist [ 0.4, 7.0 ])) of
+            [ five, _, _, _, one ] ->
+                String.startsWith "  5 |. *" five && String.startsWith "  1 |* ." one
+
+            _ ->
+                False
+      )
+    , ( "empty history says no swings yet", History.lines [] == [ "  (no swings yet)" ] )
+    ]
+
+
 main : Program () () ()
 main =
     Platform.worker
@@ -150,7 +222,7 @@ main =
                             )
                                 ++ name
                         )
-                        (exampleChecks ++ otherChecks)
+                        (exampleChecks ++ otherChecks ++ historyChecks)
                     )
                 )
         , update = \_ m -> ( m, Cmd.none )

@@ -5214,7 +5214,7 @@ var $elm$core$Platform$Cmd$none = $elm$core$Platform$Cmd$batch(_List_Nil);
 var $elm$core$Process$sleep = _Process_sleep;
 var $author$project$Main$init = function (flags) {
 	return _Utils_Tuple2(
-		{C: 0, l: $author$project$Tempo$idle, x: _List_Nil, M: $elm$core$Maybe$Nothing, V: 0, z: 'address', o: $elm$core$Maybe$Nothing, G: 0, f: 0, p: flags.p},
+		{C: 0, l: $author$project$Tempo$idle, x: _List_Nil, M: $elm$core$Maybe$Nothing, W: 0, z: 'address', o: $elm$core$Maybe$Nothing, G: 0, f: 0, p: flags.p},
 		flags.p ? $elm$core$Platform$Cmd$none : A2(
 			$elm$core$Task$perform,
 			function (_v0) {
@@ -5232,7 +5232,7 @@ var $author$project$Main$SensorStatus = function (a) {
 	return {$: 3, a: a};
 };
 var $elm$core$Platform$Sub$batch = _Platform_batch;
-var $author$project$Main$Ignore = {$: 6};
+var $author$project$Main$Ignore = {$: 7};
 var $author$project$Main$keyMsg = function (key) {
 	switch (key) {
 		case ' ':
@@ -5648,7 +5648,7 @@ var $elm$core$Dict$merge = F6(
 	});
 var $elm$browser$Browser$Events$Event = F2(
 	function (key, event) {
-		return {al: event, U: key};
+		return {al: event, V: key};
 	});
 var $elm$browser$Browser$Events$spawn = F3(
 	function (router, key, _v0) {
@@ -5768,7 +5768,7 @@ var $elm$core$List$filterMap = F2(
 	});
 var $elm$browser$Browser$Events$onSelfMsg = F3(
 	function (router, _v0, state) {
-		var key = _v0.U;
+		var key = _v0.V;
 		var event = _v0.al;
 		var toMessage = function (_v2) {
 			var subKey = _v2.a;
@@ -5897,9 +5897,9 @@ var $author$project$Tempo$angleAt = F2(
 	});
 var $author$project$Example$all = _List_fromArray(
 	[
-		{D: 0.9, E: 0.3, U: '1', W: 'smooth'},
-		{D: 0.62, E: 0.27, U: '2', W: 'rushed'},
-		{D: 1.35, E: 0.3, U: '3', W: 'slow top'}
+		{D: 0.9, E: 0.3, V: '1', X: 'smooth'},
+		{D: 0.62, E: 0.27, V: '2', X: 'rushed'},
+		{D: 1.35, E: 0.3, V: '3', X: 'slow top'}
 	]);
 var $elm$core$List$filter = F2(
 	function (isGood, list) {
@@ -5926,7 +5926,7 @@ var $author$project$Main$exampleFor = function (key) {
 		A2(
 			$elm$core$List$filter,
 			function (e) {
-				return _Utils_eq(e.U, key);
+				return _Utils_eq(e.V, key);
 			},
 			$author$project$Example$all));
 };
@@ -6107,7 +6107,7 @@ var $author$project$Tempo$analyze = function (samples) {
 		var downswing = (hit - top) / 1000;
 		var backswing = (top - tStart) / 1000;
 		return (downswing <= 0.05) ? $elm$core$Result$Err('That was too sudden to read. Swing back first, then through.') : ((backswing < 0.2) ? $elm$core$Result$Err('No backswing found. Take the phone back slowly, then swing through.') : ((backswing > 3) ? $elm$core$Result$Err('The backswing was very long. Try one smooth swing.') : $elm$core$Result$Ok(
-			{D: backswing, E: downswing, s: hit, n: path, X: backswing / downswing, aA: tStart, aD: top})));
+			{D: backswing, E: downswing, s: hit, n: path, P: backswing / downswing, aA: tStart, aD: top})));
 	} else {
 		return $elm$core$Result$Err('No backswing found. Take the phone back slowly, then swing through.');
 	}
@@ -6253,9 +6253,10 @@ var $author$project$Main$phaseAt = F2(
 	function (clock, pb) {
 		var v = A2($author$project$Main$rateAt, clock, pb.n);
 		return (_Utils_cmp(clock, pb.s + 30) > 0) ? 'follow-through' : ((_Utils_cmp(clock, pb.s - 30) > -1) ? 'HIT' : ((_Utils_cmp(v, -15) < 0) ? 'backswing' : ((v > 15) ? 'downswing' : (((_Utils_cmp(clock, pb.s - 600) < 0) && (_Utils_cmp(
-			A2($author$project$Tempo$angleAt, clock, pb.n) - A2($author$project$Tempo$angleAt, pb.T, pb.n),
+			A2($author$project$Tempo$angleAt, clock, pb.n) - A2($author$project$Tempo$angleAt, pb.U, pb.n),
 			-20) > 0)) ? 'address' : 'top'))));
 	});
+var $author$project$History$size = 10;
 var $elm$core$List$takeReverse = F3(
 	function (n, list, kept) {
 		takeReverse:
@@ -6382,6 +6383,16 @@ var $elm$core$List$take = F2(
 	function (n, list) {
 		return A3($elm$core$List$takeFast, 0, n, list);
 	});
+var $author$project$History$add = F2(
+	function (entry, entries) {
+		return A2(
+			$elm$core$List$take,
+			$author$project$History$size,
+			A2($elm$core$List$cons, entry, entries));
+	});
+var $author$project$Main$shortName = function (label) {
+	return A2($elm$core$String$startsWith, 'example: ', label) ? ('example ' + A2($elm$core$String$dropLeft, 9, label)) : label;
+};
 var $author$project$Main$record = F3(
 	function (label, r, model) {
 		if (!r.$) {
@@ -6389,10 +6400,13 @@ var $author$project$Main$record = F3(
 			return _Utils_update(
 				model,
 				{
-					x: (label === 'your swing') ? A2(
-						$elm$core$List$take,
-						8,
-						A2($elm$core$List$cons, swing.X, model.x)) : model.x,
+					x: A2(
+						$author$project$History$add,
+						{
+							X: $author$project$Main$shortName(label),
+							P: swing.P
+						},
+						model.x),
 					M: $elm$core$Maybe$Just(
 						_Utils_Tuple2(label, r))
 				});
@@ -6486,7 +6500,7 @@ var $author$project$Main$update = F2(
 									{
 										K: 0,
 										s: ((0.5 + ex.D) + ex.E) * 1000,
-										L: 'example: ' + ex.W,
+										L: 'example: ' + ex.X,
 										n: A2(
 											$elm$core$List$map,
 											function (s) {
@@ -6495,7 +6509,7 @@ var $author$project$Main$update = F2(
 											samples),
 										O: samples,
 										Y: end,
-										T: 0
+										U: 0
 									})
 							}),
 						$elm$core$Platform$Cmd$none);
@@ -6510,7 +6524,7 @@ var $author$project$Main$update = F2(
 				} else {
 					var pb = _v2.a;
 					var clock = pb.K + dt;
-					var angle = A2($author$project$Tempo$angleAt, clock, pb.n) - A2($author$project$Tempo$angleAt, pb.T, pb.n);
+					var angle = A2($author$project$Tempo$angleAt, clock, pb.n) - A2($author$project$Tempo$angleAt, pb.U, pb.n);
 					var _v3 = A2(
 						$elm$core$List$partition,
 						function (s) {
@@ -6559,7 +6573,7 @@ var $author$project$Main$update = F2(
 					var found = _v6.b;
 					var base = _Utils_update(
 						model,
-						{l: det, V: speedNow, G: model.G + 1, f: 2});
+						{l: det, W: speedNow, G: model.G + 1, f: 2});
 					if (!found.$) {
 						if (!found.a.$) {
 							var r = found.a;
@@ -6570,7 +6584,7 @@ var $author$project$Main$update = F2(
 									withResult,
 									{
 										o: $elm$core$Maybe$Just(
-											{K: swing.aA - 300, s: swing.s, L: 'replay of your swing', n: swing.n, O: _List_Nil, Y: swing.s + 700, T: swing.aA})
+											{K: swing.aA - 300, s: swing.s, L: 'replay of your swing', n: swing.n, O: _List_Nil, Y: swing.s + 700, U: swing.aA})
 									}),
 								$elm$core$Platform$Cmd$none);
 						} else {
@@ -6622,6 +6636,12 @@ var $author$project$Main$update = F2(
 						model,
 						{f: 5}),
 					$elm$core$Platform$Cmd$none) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
+			case 6:
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{x: _List_Nil}),
+					$elm$core$Platform$Cmd$none);
 			default:
 				return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 		}
@@ -6754,7 +6774,7 @@ var $author$project$Main$phaseLine = function (model) {
 		var pb = _v0.a;
 		return '> ' + (model.z + ('   (' + (pb.L + ')')));
 	} else {
-		return (model.f === 2) ? ('> listening   turn speed ' + $author$project$Main$meter(model.V)) : ('> ' + model.z);
+		return (model.f === 2) ? ('> listening   turn speed ' + $author$project$Main$meter(model.W)) : ('> ' + model.z);
 	}
 };
 var $elm$html$Html$pre = _VirtualDom_node('pre');
@@ -6808,11 +6828,11 @@ var $author$project$Main$viewExamples = function (model) {
 							_List_fromArray(
 								[
 									$elm$html$Html$Events$onClick(
-									$author$project$Main$Play(ex.U))
+									$author$project$Main$Play(ex.V))
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text('[ ' + (ex.U + (' ' + (ex.W + ' ]'))))
+									$elm$html$Html$text('[ ' + (ex.V + (' ' + (ex.X + ' ]'))))
 								]));
 					},
 					$author$project$Example$all)),
@@ -6828,6 +6848,211 @@ var $author$project$Main$viewExamples = function (model) {
 					]))
 			]));
 };
+var $author$project$Main$ClearHistory = {$: 6};
+var $elm$html$Html$Attributes$id = $elm$html$Html$Attributes$stringProperty('id');
+var $elm$core$List$isEmpty = function (xs) {
+	if (!xs.b) {
+		return true;
+	} else {
+		return false;
+	}
+};
+var $elm$core$List$sum = function (numbers) {
+	return A3($elm$core$List$foldl, $elm$core$Basics$add, 0, numbers);
+};
+var $author$project$History$average = function (entries) {
+	if (!entries.b) {
+		return $elm$core$Maybe$Nothing;
+	} else {
+		return $elm$core$Maybe$Just(
+			$elm$core$List$sum(
+				A2(
+					$elm$core$List$map,
+					function ($) {
+						return $.P;
+					},
+					entries)) / $elm$core$List$length(entries));
+	}
+};
+var $elm$core$String$concat = function (strings) {
+	return A2($elm$core$String$join, '', strings);
+};
+var $author$project$History$chart = function (entries) {
+	var oldestFirst = $elm$core$List$reverse(entries);
+	var levels = _List_fromArray(
+		[5, 4, 3, 2, 1]);
+	var cell = F2(
+		function (level, e) {
+			var hit = _Utils_eq(
+				$elm$core$Basics$round(
+					A3($elm$core$Basics$clamp, 1, 5, e.P)),
+				level);
+			return (hit ? '*' : ((level === 3) ? '=' : '.')) + ' ';
+		});
+	var row = function (level) {
+		return '  ' + ($elm$core$String$fromInt(level) + (' |' + ($elm$core$String$concat(
+			A2(
+				$elm$core$List$map,
+				cell(level),
+				oldestFirst)) + ((level === 3) ? ' 3:1' : ''))));
+	};
+	return _Utils_ap(
+		_List_fromArray(
+			['  tempo chart, oldest -> newest']),
+		A2($elm$core$List$map, row, levels));
+};
+var $elm$core$Basics$modBy = _Basics_modBy;
+var $author$project$History$fmt1 = function (x) {
+	var n = $elm$core$Basics$round(x * 10);
+	return $elm$core$String$fromInt((n / 10) | 0) + ('.' + $elm$core$String$fromInt(
+		A2($elm$core$Basics$modBy, 10, n)));
+};
+var $author$project$History$inBand = function (r) {
+	return (r >= 2.6) && (r <= 3.4);
+};
+var $author$project$History$onTempoCount = function (entries) {
+	return $elm$core$List$length(
+		A2(
+			$elm$core$List$filter,
+			function (e) {
+				return $author$project$History$inBand(e.P);
+			},
+			entries));
+};
+var $author$project$History$padLeft = F2(
+	function (n, s) {
+		return _Utils_ap(
+			A2(
+				$elm$core$String$repeat,
+				A2(
+					$elm$core$Basics$max,
+					0,
+					n - $elm$core$String$length(s)),
+				' '),
+			s);
+	});
+var $author$project$History$padRight = F2(
+	function (n, s) {
+		return _Utils_ap(
+			s,
+			A2(
+				$elm$core$String$repeat,
+				A2(
+					$elm$core$Basics$max,
+					0,
+					n - $elm$core$String$length(s)),
+				' '));
+	});
+var $author$project$History$lines = function (entries) {
+	if (!entries.b) {
+		return _List_fromArray(
+			['  (no swings yet)']);
+	} else {
+		var count = $elm$core$List$length(entries);
+		var numbered = A2(
+			$elm$core$List$indexedMap,
+			F2(
+				function (i, e) {
+					return _Utils_Tuple2(count - i, e);
+				}),
+			entries);
+		var rows = A2(
+			$elm$core$List$map,
+			function (_v2) {
+				var n = _v2.a;
+				var e = _v2.b;
+				return '  ' + (A2(
+					$author$project$History$padLeft,
+					2,
+					$elm$core$String$fromInt(n)) + ('   ' + (A2(
+					$author$project$History$padRight,
+					9,
+					$author$project$History$fmt1(e.P) + ':1') + e.X)));
+			},
+			numbered);
+		var avg = function () {
+			var _v1 = $author$project$History$average(entries);
+			if (!_v1.$) {
+				var a = _v1.a;
+				return $author$project$History$fmt1(a) + ':1';
+			} else {
+				return '-';
+			}
+		}();
+		return _Utils_ap(
+			_List_fromArray(
+				['  (newest first)', '   #   tempo    swing']),
+			_Utils_ap(
+				rows,
+				_Utils_ap(
+					_List_fromArray(
+						['']),
+					_Utils_ap(
+						$author$project$History$chart(entries),
+						_List_fromArray(
+							[
+								'',
+								'  average ' + (avg + ('     on tempo ' + ($elm$core$String$fromInt(
+								$author$project$History$onTempoCount(entries)) + (' of ' + $elm$core$String$fromInt(count)))))
+							])))));
+	}
+};
+var $author$project$Main$viewHistory = function (model) {
+	return A2(
+		$elm$html$Html$div,
+		_List_fromArray(
+			[
+				$elm$html$Html$Attributes$class('history'),
+				$elm$html$Html$Attributes$id('history')
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$elm$html$Html$pre,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('label')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('SESSION HISTORY')
+					])),
+				A2(
+				$elm$html$Html$pre,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('history-body')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text(
+						A2(
+							$elm$core$String$join,
+							'\n',
+							$author$project$History$lines(model.x)))
+					])),
+				$elm$core$List$isEmpty(model.x) ? $elm$html$Html$text('') : A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('row')
+					]),
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$button,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$id('clear-history'),
+								$elm$html$Html$Events$onClick($author$project$Main$ClearHistory)
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text('[ clear ]')
+							]))
+					]))
+			]));
+};
 var $author$project$Main$StartPhone = {$: 4};
 var $elm$virtual_dom$VirtualDom$attribute = F2(
 	function (key, value) {
@@ -6837,20 +7062,6 @@ var $elm$virtual_dom$VirtualDom$attribute = F2(
 			_VirtualDom_noJavaScriptOrHtmlUri(value));
 	});
 var $elm$html$Html$Attributes$attribute = $elm$virtual_dom$VirtualDom$attribute;
-var $elm$core$Basics$modBy = _Basics_modBy;
-var $author$project$Main$fmt1 = function (x) {
-	var n = $elm$core$Basics$round(x * 10);
-	return $elm$core$String$fromInt((n / 10) | 0) + ('.' + $elm$core$String$fromInt(
-		A2($elm$core$Basics$modBy, 10, n)));
-};
-var $elm$html$Html$Attributes$id = $elm$html$Html$Attributes$stringProperty('id');
-var $elm$core$List$isEmpty = function (xs) {
-	if (!xs.b) {
-		return true;
-	} else {
-		return false;
-	}
-};
 var $elm$core$Basics$not = _Basics_not;
 var $author$project$Main$viewPhone = function (model) {
 	return (!model.p) ? A2(
@@ -6911,18 +7122,7 @@ var $author$project$Main$viewPhone = function (model) {
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text('Listening. Swing slowly back and through. The tempo shows after each swing.'),
-									$elm$core$List$isEmpty(model.x) ? $elm$html$Html$text('') : A2(
-									$elm$html$Html$pre,
-									_List_Nil,
-									_List_fromArray(
-										[
-											$elm$html$Html$text(
-											'\nyour swings: ' + A2(
-												$elm$core$String$join,
-												'  ',
-												A2($elm$core$List$map, $author$project$Main$fmt1, model.x)))
-										]))
+									$elm$html$Html$text('Listening. Swing slowly back and through. The tempo shows after each swing.')
 								]));
 					case 3:
 						return A2(
@@ -6991,6 +7191,11 @@ var $author$project$Main$viewPhone = function (model) {
 				}
 			}()
 			]));
+};
+var $author$project$Main$fmt1 = function (x) {
+	var n = $elm$core$Basics$round(x * 10);
+	return $elm$core$String$fromInt((n / 10) | 0) + ('.' + $elm$core$String$fromInt(
+		A2($elm$core$Basics$modBy, 10, n)));
 };
 var $author$project$Tempo$barChar = function (i) {
 	return (!A2($elm$core$Basics$modBy, 10, i)) ? '|' : (((i >= 16) && (i <= 24)) ? '=' : '-');
@@ -7105,7 +7310,7 @@ var $author$project$Main$viewResult = function (model) {
 										_List_fromArray(
 											[
 												'',
-												'  TEMPO  ' + ($author$project$Main$fmt1(swing.X) + ' : 1'),
+												'  TEMPO  ' + ($author$project$Main$fmt1(swing.P) + ' : 1'),
 												''
 											]),
 										_Utils_ap(
@@ -7114,7 +7319,7 @@ var $author$project$Main$viewResult = function (model) {
 												function (l) {
 													return '  ' + l;
 												},
-												$author$project$Tempo$ratioBar(swing.X)),
+												$author$project$Tempo$ratioBar(swing.P)),
 											_List_fromArray(
 												['  (==== is on tempo: 2.6 to 3.4)']))))))),
 						A2(
@@ -7126,7 +7331,7 @@ var $author$project$Main$viewResult = function (model) {
 						_List_fromArray(
 							[
 								$elm$html$Html$text(
-								$author$project$Tempo$verdict(swing.X))
+								$author$project$Tempo$verdict(swing.P))
 							]))
 					]));
 		}
@@ -7187,7 +7392,8 @@ var $author$project$Main$view = function (model) {
 							$elm$html$Html$text(
 							'  ' + $author$project$Main$phaseLine(model))
 						])),
-					$author$project$Main$viewResult(model)
+					$author$project$Main$viewResult(model),
+					$author$project$Main$viewHistory(model)
 				]),
 			model.p ? _List_fromArray(
 				[
