@@ -519,11 +519,11 @@ function _Debug_crash_UNUSED(identifier, fact1, fact2, fact3, fact4)
 
 function _Debug_regionToString(region)
 {
-	if (region.aA.N === region.ak.N)
+	if (region.aM.W === region.av.W)
 	{
-		return 'on line ' + region.aA.N;
+		return 'on line ' + region.aM.W;
 	}
-	return 'on lines ' + region.aA.N + ' through ' + region.ak.N;
+	return 'on lines ' + region.aM.W + ' through ' + region.av.W;
 }
 
 
@@ -1861,9 +1861,9 @@ var _Platform_worker = F4(function(impl, flagDecoder, debugMetadata, args)
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.aP,
-		impl.aX,
-		impl.aU,
+		impl.a$,
+		impl.a7,
+		impl.a4,
 		function() { return function() {} }
 	);
 });
@@ -2727,9 +2727,9 @@ var _VirtualDom_mapEventTuple = F2(function(func, tuple)
 var _VirtualDom_mapEventRecord = F2(function(func, record)
 {
 	return {
-		t: func(record.t),
-		af: record.af,
-		ab: record.ab
+		A: func(record.A),
+		aq: record.aq,
+		am: record.am
 	}
 });
 
@@ -2997,11 +2997,11 @@ function _VirtualDom_makeCallback(eventNode, initialHandler)
 		// 3 = Custom
 
 		var value = result.a;
-		var message = !tag ? value : tag < 3 ? value.a : value.t;
-		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.af;
+		var message = !tag ? value : tag < 3 ? value.a : value.A;
+		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.aq;
 		var currentEventNode = (
 			stopPropagation && event.stopPropagation(),
-			(tag == 2 ? value.b : tag == 3 && value.ab) && event.preventDefault(),
+			(tag == 2 ? value.b : tag == 3 && value.am) && event.preventDefault(),
 			eventNode
 		);
 		var tagger;
@@ -3951,11 +3951,11 @@ var _Browser_element = _Debugger_element || F4(function(impl, flagDecoder, debug
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.aP,
-		impl.aX,
-		impl.aU,
+		impl.a$,
+		impl.a7,
+		impl.a4,
 		function(sendToApp, initialModel) {
-			var view = impl.aY;
+			var view = impl.a8;
 			/**/
 			var domNode = args['node'];
 			//*/
@@ -3987,12 +3987,12 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.aP,
-		impl.aX,
-		impl.aU,
+		impl.a$,
+		impl.a7,
+		impl.a4,
 		function(sendToApp, initialModel) {
-			var divertHrefToApp = impl.ae && impl.ae(sendToApp)
-			var view = impl.aY;
+			var divertHrefToApp = impl.ap && impl.ap(sendToApp)
+			var view = impl.a8;
 			var title = _VirtualDom_doc.title;
 			var bodyNode = _VirtualDom_doc.body;
 			var currNode = _VirtualDom_virtualize(bodyNode);
@@ -4000,12 +4000,12 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 			{
 				_VirtualDom_divertHrefToApp = divertHrefToApp;
 				var doc = view(model);
-				var nextNode = _VirtualDom_node('body')(_List_Nil)(doc.aI);
+				var nextNode = _VirtualDom_node('body')(_List_Nil)(doc.aU);
 				var patches = _VirtualDom_diff(currNode, nextNode);
 				bodyNode = _VirtualDom_applyPatches(bodyNode, currNode, patches, sendToApp);
 				currNode = nextNode;
 				_VirtualDom_divertHrefToApp = 0;
-				(title !== doc.aW) && (_VirtualDom_doc.title = title = doc.aW);
+				(title !== doc.a6) && (_VirtualDom_doc.title = title = doc.a6);
 			});
 		}
 	);
@@ -4061,12 +4061,12 @@ function _Browser_makeAnimator(model, draw)
 
 function _Browser_application(impl)
 {
-	var onUrlChange = impl.aQ;
-	var onUrlRequest = impl.aR;
+	var onUrlChange = impl.a0;
+	var onUrlRequest = impl.a1;
 	var key = function() { key.a(onUrlChange(_Browser_getUrl())); };
 
 	return _Browser_document({
-		ae: function(sendToApp)
+		ap: function(sendToApp)
 		{
 			key.a = sendToApp;
 			_Browser_window.addEventListener('popstate', key);
@@ -4082,9 +4082,9 @@ function _Browser_application(impl)
 					var next = $elm$url$Url$fromString(href).a;
 					sendToApp(onUrlRequest(
 						(next
-							&& curr.av === next.av
-							&& curr.ao === next.ao
-							&& curr.as.a === next.as.a
+							&& curr.aH === next.aH
+							&& curr.az === next.az
+							&& curr.aE.a === next.aE.a
 						)
 							? $elm$browser$Browser$Internal(next)
 							: $elm$browser$Browser$External(href)
@@ -4092,13 +4092,13 @@ function _Browser_application(impl)
 				}
 			});
 		},
-		aP: function(flags)
+		a$: function(flags)
 		{
-			return A3(impl.aP, flags, _Browser_getUrl(), key);
+			return A3(impl.a$, flags, _Browser_getUrl(), key);
 		},
-		aY: impl.aY,
-		aX: impl.aX,
-		aU: impl.aU
+		a8: impl.a8,
+		a7: impl.a7,
+		a4: impl.a4
 	});
 }
 
@@ -4164,17 +4164,17 @@ var _Browser_decodeEvent = F2(function(decoder, event)
 function _Browser_visibilityInfo()
 {
 	return (typeof _VirtualDom_doc.hidden !== 'undefined')
-		? { aN: 'hidden', aJ: 'visibilitychange' }
+		? { aZ: 'hidden', aV: 'visibilitychange' }
 		:
 	(typeof _VirtualDom_doc.mozHidden !== 'undefined')
-		? { aN: 'mozHidden', aJ: 'mozvisibilitychange' }
+		? { aZ: 'mozHidden', aV: 'mozvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.msHidden !== 'undefined')
-		? { aN: 'msHidden', aJ: 'msvisibilitychange' }
+		? { aZ: 'msHidden', aV: 'msvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.webkitHidden !== 'undefined')
-		? { aN: 'webkitHidden', aJ: 'webkitvisibilitychange' }
-		: { aN: 'hidden', aJ: 'visibilitychange' };
+		? { aZ: 'webkitHidden', aV: 'webkitvisibilitychange' }
+		: { aZ: 'hidden', aV: 'visibilitychange' };
 }
 
 
@@ -4255,12 +4255,12 @@ var _Browser_call = F2(function(functionName, id)
 function _Browser_getViewport()
 {
 	return {
-		az: _Browser_getScene(),
-		aE: {
-			a_: _Browser_window.pageXOffset,
-			a$: _Browser_window.pageYOffset,
-			aF: _Browser_doc.documentElement.clientWidth,
-			an: _Browser_doc.documentElement.clientHeight
+		aL: _Browser_getScene(),
+		aQ: {
+			ba: _Browser_window.pageXOffset,
+			bb: _Browser_window.pageYOffset,
+			aR: _Browser_doc.documentElement.clientWidth,
+			ay: _Browser_doc.documentElement.clientHeight
 		}
 	};
 }
@@ -4270,8 +4270,8 @@ function _Browser_getScene()
 	var body = _Browser_doc.body;
 	var elem = _Browser_doc.documentElement;
 	return {
-		aF: Math.max(body.scrollWidth, body.offsetWidth, elem.scrollWidth, elem.offsetWidth, elem.clientWidth),
-		an: Math.max(body.scrollHeight, body.offsetHeight, elem.scrollHeight, elem.offsetHeight, elem.clientHeight)
+		aR: Math.max(body.scrollWidth, body.offsetWidth, elem.scrollWidth, elem.offsetWidth, elem.clientWidth),
+		ay: Math.max(body.scrollHeight, body.offsetHeight, elem.scrollHeight, elem.offsetHeight, elem.clientHeight)
 	};
 }
 
@@ -4294,15 +4294,15 @@ function _Browser_getViewportOf(id)
 	return _Browser_withNode(id, function(node)
 	{
 		return {
-			az: {
-				aF: node.scrollWidth,
-				an: node.scrollHeight
+			aL: {
+				aR: node.scrollWidth,
+				ay: node.scrollHeight
 			},
-			aE: {
-				a_: node.scrollLeft,
-				a$: node.scrollTop,
-				aF: node.clientWidth,
-				an: node.clientHeight
+			aQ: {
+				ba: node.scrollLeft,
+				bb: node.scrollTop,
+				aR: node.clientWidth,
+				ay: node.clientHeight
 			}
 		};
 	});
@@ -4332,18 +4332,18 @@ function _Browser_getElement(id)
 		var x = _Browser_window.pageXOffset;
 		var y = _Browser_window.pageYOffset;
 		return {
-			az: _Browser_getScene(),
-			aE: {
-				a_: x,
-				a$: y,
-				aF: _Browser_doc.documentElement.clientWidth,
-				an: _Browser_doc.documentElement.clientHeight
+			aL: _Browser_getScene(),
+			aQ: {
+				ba: x,
+				bb: y,
+				aR: _Browser_doc.documentElement.clientWidth,
+				ay: _Browser_doc.documentElement.clientHeight
 			},
-			aL: {
-				a_: x + rect.left,
-				a$: y + rect.top,
-				aF: rect.width,
-				an: rect.height
+			aX: {
+				ba: x + rect.left,
+				bb: y + rect.top,
+				aR: rect.width,
+				ay: rect.height
 			}
 		};
 	});
@@ -4821,25 +4821,25 @@ var $elm$core$Array$treeFromBuilder = F2(
 	});
 var $elm$core$Array$builderToArray = F2(
 	function (reverseNodeList, builder) {
-		if (!builder.a) {
+		if (!builder.b) {
 			return A4(
 				$elm$core$Array$Array_elm_builtin,
-				$elm$core$Elm$JsArray$length(builder.c),
+				$elm$core$Elm$JsArray$length(builder.e),
 				$elm$core$Array$shiftStep,
 				$elm$core$Elm$JsArray$empty,
-				builder.c);
+				builder.e);
 		} else {
-			var treeLen = builder.a * $elm$core$Array$branchFactor;
+			var treeLen = builder.b * $elm$core$Array$branchFactor;
 			var depth = $elm$core$Basics$floor(
 				A2($elm$core$Basics$logBase, $elm$core$Array$branchFactor, treeLen - 1));
-			var correctNodeList = reverseNodeList ? $elm$core$List$reverse(builder.d) : builder.d;
-			var tree = A2($elm$core$Array$treeFromBuilder, correctNodeList, builder.a);
+			var correctNodeList = reverseNodeList ? $elm$core$List$reverse(builder.f) : builder.f;
+			var tree = A2($elm$core$Array$treeFromBuilder, correctNodeList, builder.b);
 			return A4(
 				$elm$core$Array$Array_elm_builtin,
-				$elm$core$Elm$JsArray$length(builder.c) + treeLen,
+				$elm$core$Elm$JsArray$length(builder.e) + treeLen,
 				A2($elm$core$Basics$max, 5, depth * $elm$core$Array$shiftStep),
 				tree,
-				builder.c);
+				builder.e);
 		}
 	});
 var $elm$core$Basics$idiv = _Basics_idiv;
@@ -4852,7 +4852,7 @@ var $elm$core$Array$initializeHelp = F5(
 				return A2(
 					$elm$core$Array$builderToArray,
 					false,
-					{d: nodeList, a: (len / $elm$core$Array$branchFactor) | 0, c: tail});
+					{f: nodeList, b: (len / $elm$core$Array$branchFactor) | 0, e: tail});
 			} else {
 				var leaf = $elm$core$Array$Leaf(
 					A3($elm$core$Elm$JsArray$initialize, $elm$core$Array$branchFactor, fromIndex, fn));
@@ -4921,7 +4921,7 @@ var $elm$url$Url$Http = 0;
 var $elm$url$Url$Https = 1;
 var $elm$url$Url$Url = F6(
 	function (protocol, host, port_, path, query, fragment) {
-		return {am: fragment, ao: host, n: path, as: port_, av: protocol, aw: query};
+		return {ax: fragment, az: host, u: path, aE: port_, aH: protocol, aI: query};
 	});
 var $elm$core$String$contains = _String_contains;
 var $elm$core$String$length = _String_length;
@@ -5201,10 +5201,15 @@ var $elm$core$Task$perform = F2(
 	});
 var $elm$browser$Browser$element = _Browser_element;
 var $elm$json$Json$Decode$field = _Json_decodeField;
+var $author$project$Main$LinkIdle = {$: 0};
+var $author$project$Main$LinkPreparing = {$: 1};
 var $author$project$Main$Off = 0;
+var $author$project$Main$PhoneSensor = 1;
+var $author$project$Main$PhoneWaiting = 0;
 var $author$project$Main$Play = function (a) {
 	return {$: 0, a: a};
 };
+var $author$project$Main$Screen = 0;
 var $author$project$Tempo$Waiting = function (a) {
 	return {$: 0, a: a};
 };
@@ -5214,8 +5219,27 @@ var $elm$core$Platform$Cmd$none = $elm$core$Platform$Cmd$batch(_List_Nil);
 var $elm$core$Process$sleep = _Process_sleep;
 var $author$project$Main$init = function (flags) {
 	return _Utils_Tuple2(
-		{C: 0, l: $author$project$Tempo$idle, x: _List_Nil, M: $elm$core$Maybe$Nothing, W: 0, z: 'address', o: $elm$core$Maybe$Nothing, G: 0, f: 0, p: flags.p},
-		flags.p ? $elm$core$Platform$Cmd$none : A2(
+		{
+			K: 0,
+			M: $author$project$Tempo$idle,
+			E: _List_Nil,
+			V: $elm$core$Maybe$Nothing,
+			a: flags._ ? $author$project$Main$LinkPreparing : $author$project$Main$LinkIdle,
+			s: $author$project$Tempo$idle,
+			F: 0,
+			h: '',
+			P: '',
+			H: 'address',
+			k: 0,
+			v: $elm$core$Maybe$Nothing,
+			ah: '',
+			Z: flags._ ? 1 : 0,
+			q: 0,
+			l: false,
+			d: 0,
+			w: flags.w
+		},
+		(flags.w || flags._) ? $elm$core$Platform$Cmd$none : A2(
 			$elm$core$Task$perform,
 			function (_v0) {
 				return $author$project$Main$Play('1');
@@ -5228,11 +5252,14 @@ var $author$project$Main$Frame = function (a) {
 var $author$project$Main$Motion = function (a) {
 	return {$: 2, a: a};
 };
+var $author$project$Main$Pair = function (a) {
+	return {$: 15, a: a};
+};
 var $author$project$Main$SensorStatus = function (a) {
 	return {$: 3, a: a};
 };
 var $elm$core$Platform$Sub$batch = _Platform_batch;
-var $author$project$Main$Ignore = {$: 7};
+var $author$project$Main$Ignore = {$: 16};
 var $author$project$Main$keyMsg = function (key) {
 	switch (key) {
 		case ' ':
@@ -5268,7 +5295,7 @@ var $author$project$Main$motion = _Platform_incomingPort(
 								$elm$json$Json$Decode$andThen,
 								function (t) {
 									return $elm$json$Json$Decode$succeed(
-										{aV: t, a_: x, a$: y, a0: z});
+										{a5: t, ba: x, bb: y, bc: z});
 								},
 								A2($elm$json$Json$Decode$field, 't', $elm$json$Json$Decode$float));
 						},
@@ -5283,7 +5310,7 @@ var $elm$browser$Browser$AnimationManager$Delta = function (a) {
 };
 var $elm$browser$Browser$AnimationManager$State = F3(
 	function (subs, request, oldTime) {
-		return {_: oldTime, ay: request, aB: subs};
+		return {ak: oldTime, aK: request, aN: subs};
 	});
 var $elm$browser$Browser$AnimationManager$init = $elm$core$Task$succeed(
 	A3($elm$browser$Browser$AnimationManager$State, _List_Nil, $elm$core$Maybe$Nothing, 0));
@@ -5294,8 +5321,8 @@ var $elm$core$Platform$sendToSelf = _Platform_sendToSelf;
 var $elm$core$Process$spawn = _Scheduler_spawn;
 var $elm$browser$Browser$AnimationManager$onEffects = F3(
 	function (router, subs, _v0) {
-		var request = _v0.ay;
-		var oldTime = _v0._;
+		var request = _v0.aK;
+		var oldTime = _v0.ak;
 		var _v1 = _Utils_Tuple2(request, subs);
 		if (_v1.a.$ === 1) {
 			if (!_v1.b.b) {
@@ -5343,8 +5370,8 @@ var $elm$time$Time$Posix = $elm$core$Basics$identity;
 var $elm$time$Time$millisToPosix = $elm$core$Basics$identity;
 var $elm$browser$Browser$AnimationManager$onSelfMsg = F3(
 	function (router, newTime, _v0) {
-		var subs = _v0.aB;
-		var oldTime = _v0._;
+		var subs = _v0.aN;
+		var oldTime = _v0.ak;
 		var send = function (sub) {
 			if (!sub.$) {
 				var tagger = sub.a;
@@ -5417,7 +5444,7 @@ var $elm$browser$Browser$Events$MySub = F3(
 	});
 var $elm$browser$Browser$Events$State = F2(
 	function (subs, pids) {
-		return {ar: pids, aB: subs};
+		return {aD: pids, aN: subs};
 	});
 var $elm$core$Dict$RBEmpty_elm_builtin = {$: -2};
 var $elm$core$Dict$empty = $elm$core$Dict$RBEmpty_elm_builtin;
@@ -5648,7 +5675,7 @@ var $elm$core$Dict$merge = F6(
 	});
 var $elm$browser$Browser$Events$Event = F2(
 	function (key, event) {
-		return {al: event, V: key};
+		return {aw: event, af: key};
 	});
 var $elm$browser$Browser$Events$spawn = F3(
 	function (router, key, _v0) {
@@ -5722,7 +5749,7 @@ var $elm$browser$Browser$Events$onEffects = F3(
 			stepLeft,
 			stepBoth,
 			stepRight,
-			state.ar,
+			state.aD,
 			$elm$core$Dict$fromList(newSubs),
 			_Utils_Tuple3(_List_Nil, $elm$core$Dict$empty, _List_Nil));
 		var deadPids = _v0.a;
@@ -5768,8 +5795,8 @@ var $elm$core$List$filterMap = F2(
 	});
 var $elm$browser$Browser$Events$onSelfMsg = F3(
 	function (router, _v0, state) {
-		var key = _v0.V;
-		var event = _v0.al;
+		var key = _v0.af;
+		var event = _v0.aw;
 		var toMessage = function (_v2) {
 			var subKey = _v2.a;
 			var _v3 = _v2.b;
@@ -5778,7 +5805,7 @@ var $elm$browser$Browser$Events$onSelfMsg = F3(
 			var decoder = _v3.c;
 			return _Utils_eq(subKey, key) ? A2(_Browser_decodeEvent, decoder, event) : $elm$core$Maybe$Nothing;
 		};
-		var messages = A2($elm$core$List$filterMap, toMessage, state.aB);
+		var messages = A2($elm$core$List$filterMap, toMessage, state.aN);
 		return A2(
 			$elm$core$Task$andThen,
 			function (_v1) {
@@ -5810,6 +5837,20 @@ var $elm$browser$Browser$Events$on = F3(
 	});
 var $elm$browser$Browser$Events$onKeyDown = A2($elm$browser$Browser$Events$on, 0, 'keydown');
 var $elm$json$Json$Decode$string = _Json_decodeString;
+var $author$project$Main$pairIn = _Platform_incomingPort(
+	'pairIn',
+	A2(
+		$elm$json$Json$Decode$andThen,
+		function (text) {
+			return A2(
+				$elm$json$Json$Decode$andThen,
+				function (kind) {
+					return $elm$json$Json$Decode$succeed(
+						{aA: kind, i: text});
+				},
+				A2($elm$json$Json$Decode$field, 'kind', $elm$json$Json$Decode$string));
+		},
+		A2($elm$json$Json$Decode$field, 'text', $elm$json$Json$Decode$string)));
 var $author$project$Main$sensor = _Platform_incomingPort('sensor', $elm$json$Json$Decode$string);
 var $author$project$Main$subscriptions = function (model) {
 	return $elm$core$Platform$Sub$batch(
@@ -5817,13 +5858,14 @@ var $author$project$Main$subscriptions = function (model) {
 			[
 				$author$project$Main$motion($author$project$Main$Motion),
 				$author$project$Main$sensor($author$project$Main$SensorStatus),
+				$author$project$Main$pairIn($author$project$Main$Pair),
 				$elm$browser$Browser$Events$onKeyDown(
 				A2(
 					$elm$json$Json$Decode$map,
 					$author$project$Main$keyMsg,
 					A2($elm$json$Json$Decode$field, 'key', $elm$json$Json$Decode$string))),
 				function () {
-				var _v0 = model.o;
+				var _v0 = model.v;
 				if (!_v0.$) {
 					return A2(
 						$elm$core$Platform$Sub$map,
@@ -5839,6 +5881,7 @@ var $author$project$Main$subscriptions = function (model) {
 var $author$project$Main$Asking = 1;
 var $author$project$Main$CheckData = {$: 5};
 var $author$project$Main$Denied = 3;
+var $author$project$Main$LinkLinked = {$: 4};
 var $author$project$Main$NoData = 5;
 var $author$project$Main$On = 2;
 var $author$project$Main$Unsupported = 4;
@@ -5897,9 +5940,9 @@ var $author$project$Tempo$angleAt = F2(
 	});
 var $author$project$Example$all = _List_fromArray(
 	[
-		{D: 0.9, E: 0.3, V: '1', X: 'smooth'},
-		{D: 0.62, E: 0.27, V: '2', X: 'rushed'},
-		{D: 1.35, E: 0.3, V: '3', X: 'slow top'}
+		{L: 0.9, N: 0.3, af: '1', ag: 'smooth'},
+		{L: 0.62, N: 0.27, af: '2', ag: 'rushed'},
+		{L: 1.35, N: 0.3, af: '3', ag: 'slow top'}
 	]);
 var $elm$core$List$filter = F2(
 	function (isGood, list) {
@@ -5926,7 +5969,7 @@ var $author$project$Main$exampleFor = function (key) {
 		A2(
 			$elm$core$List$filter,
 			function (e) {
-				return _Utils_eq(e.V, key);
+				return _Utils_eq(e.af, key);
 			},
 			$author$project$Example$all));
 };
@@ -5987,26 +6030,26 @@ var $author$project$Tempo$analyze = function (samples) {
 			_Utils_Tuple2(
 			peakOf(
 				function ($) {
-					return $.a_;
+					return $.ba;
 				}),
 			function ($) {
-				return $.a_;
+				return $.ba;
 			}),
 			_Utils_Tuple2(
 			peakOf(
 				function ($) {
-					return $.a$;
+					return $.bb;
 				}),
 			function ($) {
-				return $.a$;
+				return $.bb;
 			}),
 			_Utils_Tuple2(
 			peakOf(
 				function ($) {
-					return $.a0;
+					return $.bc;
 				}),
 			function ($) {
-				return $.a0;
+				return $.bc;
 			})
 		]);
 	var _v0 = A3(
@@ -6022,7 +6065,7 @@ var $author$project$Tempo$analyze = function (samples) {
 		_Utils_Tuple2(
 			-1,
 			function ($) {
-				return $.a$;
+				return $.bb;
 			}),
 		axes);
 	var axis = _v0.b;
@@ -6030,7 +6073,7 @@ var $author$project$Tempo$analyze = function (samples) {
 		$elm$core$List$map,
 		function (s) {
 			return _Utils_Tuple2(
-				s.aV,
+				s.a5,
 				axis(s));
 		},
 		samples);
@@ -6107,7 +6150,7 @@ var $author$project$Tempo$analyze = function (samples) {
 		var downswing = (hit - top) / 1000;
 		var backswing = (top - tStart) / 1000;
 		return (downswing <= 0.05) ? $elm$core$Result$Err('That was too sudden to read. Swing back first, then through.') : ((backswing < 0.2) ? $elm$core$Result$Err('No backswing found. Take the phone back slowly, then swing through.') : ((backswing > 3) ? $elm$core$Result$Err('The backswing was very long. Try one smooth swing.') : $elm$core$Result$Ok(
-			{D: backswing, E: downswing, s: hit, n: path, P: backswing / downswing, aA: tStart, aD: top})));
+			{L: backswing, N: downswing, z: hit, u: path, Y: backswing / downswing, aM: tStart, aP: top})));
 	} else {
 		return $elm$core$Result$Err('No backswing found. Take the phone back slowly, then swing through.');
 	}
@@ -6119,7 +6162,7 @@ var $author$project$Tempo$preRoll = 1500;
 var $author$project$Tempo$quietTime = 300;
 var $elm$core$Basics$sqrt = _Basics_sqrt;
 var $author$project$Tempo$speed = function (s) {
-	return $elm$core$Basics$sqrt(((s.a_ * s.a_) + (s.a$ * s.a$)) + (s.a0 * s.a0));
+	return $elm$core$Basics$sqrt(((s.ba * s.ba) + (s.bb * s.bb)) + (s.bc * s.bc));
 };
 var $author$project$Tempo$startSpeed = 40;
 var $author$project$Tempo$step = F2(
@@ -6132,7 +6175,7 @@ var $author$project$Tempo$step = F2(
 				A2(
 					$elm$core$List$filter,
 					function (r) {
-						return _Utils_cmp(s.aV - r.aV, $author$project$Tempo$preRoll) < 1;
+						return _Utils_cmp(s.a5 - r.a5, $author$project$Tempo$preRoll) < 1;
 					},
 					recent));
 			return (_Utils_cmp(
@@ -6140,10 +6183,10 @@ var $author$project$Tempo$step = F2(
 				$author$project$Tempo$startSpeed) > -1) ? _Utils_Tuple2(
 				$author$project$Tempo$Recording(
 					{
-						ah: s.aV,
-						aa: $author$project$Tempo$speed(s),
-						ac: $elm$core$Maybe$Nothing,
-						ad: kept
+						as: s.a5,
+						al: $author$project$Tempo$speed(s),
+						an: $elm$core$Maybe$Nothing,
+						ao: kept
 					}),
 				$elm$core$Maybe$Nothing) : _Utils_Tuple2(
 				$author$project$Tempo$Waiting(kept),
@@ -6151,13 +6194,13 @@ var $author$project$Tempo$step = F2(
 		} else {
 			var r = det.a;
 			var v = $author$project$Tempo$speed(s);
-			var tooLong = _Utils_cmp(s.aV - r.ah, $author$project$Tempo$maxLength) > 0;
-			var samples = A2($elm$core$List$cons, s, r.ad);
+			var tooLong = _Utils_cmp(s.a5 - r.as, $author$project$Tempo$maxLength) > 0;
+			var samples = A2($elm$core$List$cons, s, r.ao);
 			var quietSince = function () {
 				if (_Utils_cmp(v, $author$project$Tempo$startSpeed) < 0) {
-					var _v2 = r.ac;
+					var _v2 = r.an;
 					if (_v2.$ === 1) {
-						return $elm$core$Maybe$Just(s.aV);
+						return $elm$core$Maybe$Just(s.a5);
 					} else {
 						var q = _v2;
 						return q;
@@ -6169,12 +6212,12 @@ var $author$project$Tempo$step = F2(
 			var quietLongEnough = function () {
 				if (!quietSince.$) {
 					var q = quietSince.a;
-					return _Utils_cmp(s.aV - q, $author$project$Tempo$quietTime) > -1;
+					return _Utils_cmp(s.a5 - q, $author$project$Tempo$quietTime) > -1;
 				} else {
 					return false;
 				}
 			}();
-			var peak = A2($elm$core$Basics$max, r.aa, v);
+			var peak = A2($elm$core$Basics$max, r.al, v);
 			return (quietLongEnough || tooLong) ? ((_Utils_cmp(peak, $author$project$Tempo$fastSpeed) < 0) ? _Utils_Tuple2(
 				$author$project$Tempo$Waiting(_List_Nil),
 				$elm$core$Maybe$Nothing) : _Utils_Tuple2(
@@ -6185,7 +6228,7 @@ var $author$project$Tempo$step = F2(
 				$author$project$Tempo$Recording(
 					_Utils_update(
 						r,
-						{aa: peak, ac: quietSince, ad: samples})),
+						{al: peak, an: quietSince, ao: samples})),
 				$elm$core$Maybe$Nothing);
 		}
 	});
@@ -6218,6 +6261,115 @@ var $author$project$Main$feed = F3(
 		}
 	});
 var $elm$core$Basics$neq = _Utils_notEqual;
+var $author$project$Main$LinkFailed = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$Main$LinkLinking = {$: 3};
+var $author$project$Main$LinkLost = {$: 5};
+var $author$project$Main$LinkReady = {$: 2};
+var $author$project$Main$PhoneDenied = 2;
+var $author$project$Main$PhoneListening = 1;
+var $author$project$Main$PhoneNoData = 4;
+var $author$project$Main$PhoneUnsupported = 3;
+var $author$project$Main$pairEvent = F2(
+	function (ev, model) {
+		var _v0 = ev.aA;
+		switch (_v0) {
+			case 'ready':
+				return _Utils_eq(model.a, $author$project$Main$LinkPreparing) ? _Utils_update(
+					model,
+					{a: $author$project$Main$LinkReady, h: '', ah: ev.i}) : model;
+			case 'linking':
+				return _Utils_update(
+					model,
+					{a: $author$project$Main$LinkLinking, h: ''});
+			case 'linked':
+				return _Utils_update(
+					model,
+					{a: $author$project$Main$LinkLinked, s: $author$project$Tempo$idle, h: '', k: 0, q: 0, l: false});
+			case 'lost':
+				return _Utils_eq(model.a, $author$project$Main$LinkIdle) ? model : _Utils_update(
+					model,
+					{a: $author$project$Main$LinkLost, k: 0, l: false});
+			case 'failed':
+				return _Utils_eq(model.a, $author$project$Main$LinkLinked) ? _Utils_update(
+					model,
+					{a: $author$project$Main$LinkLost, k: 0, l: false}) : _Utils_update(
+					model,
+					{
+						a: $author$project$Main$LinkFailed(ev.i),
+						l: false
+					});
+			case 'bad-code':
+				return _Utils_update(
+					model,
+					{a: $author$project$Main$LinkReady, h: ev.i});
+			case 'scan-on':
+				return _Utils_update(
+					model,
+					{l: true});
+			case 'scan-off':
+				return _Utils_update(
+					model,
+					{l: false});
+			case 'scan-failed':
+				return _Utils_update(
+					model,
+					{h: 'No camera available. Copy the reply code on the phone and paste it below instead.', l: false});
+			case 'phone':
+				var _v1 = ev.i;
+				switch (_v1) {
+					case 'on':
+						return _Utils_update(
+							model,
+							{s: $author$project$Tempo$idle, k: 1, q: 0});
+					case 'denied':
+						return _Utils_update(
+							model,
+							{k: 2});
+					case 'unsupported':
+						return _Utils_update(
+							model,
+							{k: 3});
+					case 'nodata':
+						return _Utils_update(
+							model,
+							{k: 4});
+					default:
+						return model;
+				}
+			default:
+				return model;
+		}
+	});
+var $elm$json$Json$Encode$object = function (pairs) {
+	return _Json_wrap(
+		A3(
+			$elm$core$List$foldl,
+			F2(
+				function (_v0, obj) {
+					var k = _v0.a;
+					var v = _v0.b;
+					return A3(_Json_addField, k, v, obj);
+				}),
+			_Json_emptyObject(0),
+			pairs));
+};
+var $elm$json$Json$Encode$string = _Json_wrap;
+var $author$project$Main$pairOut = _Platform_outgoingPort(
+	'pairOut',
+	function ($) {
+		return $elm$json$Json$Encode$object(
+			_List_fromArray(
+				[
+					_Utils_Tuple2(
+					'cmd',
+					$elm$json$Json$Encode$string($.r)),
+					_Utils_Tuple2(
+					'text',
+					$elm$json$Json$Encode$string($.i))
+				]));
+	});
 var $elm$core$List$partition = F2(
 	function (pred, list) {
 		var step = F2(
@@ -6251,9 +6403,9 @@ var $author$project$Main$rateAt = F2(
 	});
 var $author$project$Main$phaseAt = F2(
 	function (clock, pb) {
-		var v = A2($author$project$Main$rateAt, clock, pb.n);
-		return (_Utils_cmp(clock, pb.s + 30) > 0) ? 'follow-through' : ((_Utils_cmp(clock, pb.s - 30) > -1) ? 'HIT' : ((_Utils_cmp(v, -15) < 0) ? 'backswing' : ((v > 15) ? 'downswing' : (((_Utils_cmp(clock, pb.s - 600) < 0) && (_Utils_cmp(
-			A2($author$project$Tempo$angleAt, clock, pb.n) - A2($author$project$Tempo$angleAt, pb.U, pb.n),
+		var v = A2($author$project$Main$rateAt, clock, pb.u);
+		return (_Utils_cmp(clock, pb.z + 30) > 0) ? 'follow-through' : ((_Utils_cmp(clock, pb.z - 30) > -1) ? 'HIT' : ((_Utils_cmp(v, -15) < 0) ? 'backswing' : ((v > 15) ? 'downswing' : (((_Utils_cmp(clock, pb.z - 600) < 0) && (_Utils_cmp(
+			A2($author$project$Tempo$angleAt, clock, pb.u) - A2($author$project$Tempo$angleAt, pb.ae, pb.u),
 			-20) > 0)) ? 'address' : 'top'))));
 	});
 var $author$project$History$size = 10;
@@ -6400,21 +6552,21 @@ var $author$project$Main$record = F3(
 			return _Utils_update(
 				model,
 				{
-					x: A2(
+					E: A2(
 						$author$project$History$add,
 						{
-							X: $author$project$Main$shortName(label),
-							P: swing.P
+							ag: $author$project$Main$shortName(label),
+							Y: swing.Y
 						},
-						model.x),
-					M: $elm$core$Maybe$Just(
+						model.E),
+					V: $elm$core$Maybe$Just(
 						_Utils_Tuple2(label, r))
 				});
 		} else {
 			return _Utils_update(
 				model,
 				{
-					M: $elm$core$Maybe$Just(
+					V: $elm$core$Maybe$Just(
 						_Utils_Tuple2(label, r))
 				});
 		}
@@ -6426,9 +6578,9 @@ var $author$project$Example$profile = F2(
 	function (ex, u) {
 		var lead = 0.5;
 		var follow = 0.45;
-		var d = ex.E;
+		var d = ex.N;
 		var downPeak = (160 / 0.375) / d;
-		var b = ex.D;
+		var b = ex.L;
 		var backPeak = (80 * $elm$core$Basics$pi) / b;
 		if (_Utils_cmp(u, lead) < 0) {
 			return 0;
@@ -6456,7 +6608,7 @@ var $author$project$Example$wobble = function (i) {
 	return (3 * $elm$core$Basics$sin(i * 1.7)) + (2 * $elm$core$Basics$sin(i * 0.61));
 };
 var $author$project$Example$samples = function (ex) {
-	var length = (((0.5 + ex.D) + ex.E) + 0.45) + 0.8;
+	var length = (((0.5 + ex.L) + ex.N) + 0.45) + 0.8;
 	var count = $elm$core$Basics$round(length * $author$project$Example$rate);
 	return A2(
 		$elm$core$List$map,
@@ -6464,10 +6616,10 @@ var $author$project$Example$samples = function (ex) {
 			var u = i / $author$project$Example$rate;
 			var v = A2($author$project$Example$profile, ex, u);
 			return {
-				aV: u * 1000,
-				a_: (0.12 * v) + $author$project$Example$wobble(i + 3),
-				a$: v + $author$project$Example$wobble(i),
-				a0: ((-0.08) * v) + $author$project$Example$wobble(i + 7)
+				a5: u * 1000,
+				ba: (0.12 * v) + $author$project$Example$wobble(i + 3),
+				bb: v + $author$project$Example$wobble(i),
+				bc: ((-0.08) * v) + $author$project$Example$wobble(i + 7)
 			};
 		},
 		A2($elm$core$List$range, 0, count));
@@ -6485,7 +6637,7 @@ var $author$project$Main$update = F2(
 						$elm$core$List$foldl,
 						F2(
 							function (s, m) {
-								return A2($elm$core$Basics$max, m, s.aV);
+								return A2($elm$core$Basics$max, m, s.a5);
 							}),
 						0,
 						samples);
@@ -6493,23 +6645,23 @@ var $author$project$Main$update = F2(
 						_Utils_update(
 							model,
 							{
-								C: 0,
-								l: $author$project$Tempo$idle,
-								z: 'address',
-								o: $elm$core$Maybe$Just(
+								K: 0,
+								M: $author$project$Tempo$idle,
+								H: 'address',
+								v: $elm$core$Maybe$Just(
 									{
-										K: 0,
-										s: ((0.5 + ex.D) + ex.E) * 1000,
-										L: 'example: ' + ex.X,
-										n: A2(
+										T: 0,
+										z: ((0.5 + ex.L) + ex.N) * 1000,
+										U: 'example: ' + ex.ag,
+										u: A2(
 											$elm$core$List$map,
 											function (s) {
-												return _Utils_Tuple2(s.aV, s.a$);
+												return _Utils_Tuple2(s.a5, s.bb);
 											},
 											samples),
-										O: samples,
-										Y: end,
-										U: 0
+										X: samples,
+										ai: end,
+										ae: 0
 									})
 							}),
 						$elm$core$Platform$Cmd$none);
@@ -6518,83 +6670,101 @@ var $author$project$Main$update = F2(
 				}
 			case 1:
 				var dt = msg.a;
-				var _v2 = model.o;
+				var _v2 = model.v;
 				if (_v2.$ === 1) {
 					return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 				} else {
 					var pb = _v2.a;
-					var clock = pb.K + dt;
-					var angle = A2($author$project$Tempo$angleAt, clock, pb.n) - A2($author$project$Tempo$angleAt, pb.U, pb.n);
+					var clock = pb.T + dt;
+					var angle = A2($author$project$Tempo$angleAt, clock, pb.u) - A2($author$project$Tempo$angleAt, pb.ae, pb.u);
 					var _v3 = A2(
 						$elm$core$List$partition,
 						function (s) {
-							return _Utils_cmp(s.aV, clock) < 1;
+							return _Utils_cmp(s.a5, clock) < 1;
 						},
-						pb.O);
+						pb.X);
 					var due = _v3.a;
 					var later = _v3.b;
-					var _v4 = A3($author$project$Main$feed, due, model.l, $elm$core$Maybe$Nothing);
+					var _v4 = A3($author$project$Main$feed, due, model.M, $elm$core$Maybe$Nothing);
 					var det = _v4.a;
 					var found = _v4.b;
 					var withResult = function () {
 						if (!found.$) {
 							var r = found.a;
-							return A3($author$project$Main$record, pb.L, r, model);
+							return A3($author$project$Main$record, pb.U, r, model);
 						} else {
 							return model;
 						}
 					}();
-					return (_Utils_cmp(clock, pb.Y) > 0) ? _Utils_Tuple2(
+					return (_Utils_cmp(clock, pb.ai) > 0) ? _Utils_Tuple2(
 						_Utils_update(
 							withResult,
-							{C: 0, l: det, z: 'done', o: $elm$core$Maybe$Nothing}),
+							{K: 0, M: det, H: 'done', v: $elm$core$Maybe$Nothing}),
 						$elm$core$Platform$Cmd$none) : _Utils_Tuple2(
 						_Utils_update(
 							withResult,
 							{
-								C: angle,
-								l: det,
-								z: A2($author$project$Main$phaseAt, clock, pb),
-								o: $elm$core$Maybe$Just(
+								K: angle,
+								M: det,
+								H: A2($author$project$Main$phaseAt, clock, pb),
+								v: $elm$core$Maybe$Just(
 									_Utils_update(
 										pb,
-										{K: clock, O: later}))
+										{T: clock, X: later}))
 							}),
 						$elm$core$Platform$Cmd$none);
 				}
 			case 2:
 				var s = msg.a;
-				if ((model.f !== 2) && (model.f !== 5)) {
-					return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
+				if (model.Z === 1) {
+					return _Utils_Tuple2(
+						_Utils_update(
+							model,
+							{
+								F: $elm$core$Basics$sqrt(((s.ba * s.ba) + (s.bb * s.bb)) + (s.bc * s.bc)),
+								q: model.q + 1,
+								d: 2
+							}),
+						$elm$core$Platform$Cmd$none);
 				} else {
-					var speedNow = $elm$core$Basics$sqrt(((s.a_ * s.a_) + (s.a$ * s.a$)) + (s.a0 * s.a0));
-					var _v6 = A2($author$project$Tempo$step, s, model.l);
-					var det = _v6.a;
-					var found = _v6.b;
-					var base = _Utils_update(
-						model,
-						{l: det, W: speedNow, G: model.G + 1, f: 2});
-					if (!found.$) {
-						if (!found.a.$) {
-							var r = found.a;
-							var swing = r.a;
-							var withResult = A3($author$project$Main$record, 'your swing', r, base);
-							return _Utils_Tuple2(
-								_Utils_update(
-									withResult,
-									{
-										o: $elm$core$Maybe$Just(
-											{K: swing.aA - 300, s: swing.s, L: 'replay of your swing', n: swing.n, O: _List_Nil, Y: swing.s + 700, U: swing.aA})
-									}),
-								$elm$core$Platform$Cmd$none);
-						} else {
-							var r = found.a;
-							return _Utils_Tuple2(
-								A3($author$project$Main$record, 'your swing', r, base),
-								$elm$core$Platform$Cmd$none);
-						}
+					if ((model.d !== 2) && ((model.d !== 5) && (!_Utils_eq(model.a, $author$project$Main$LinkLinked)))) {
+						return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 					} else {
-						return _Utils_Tuple2(base, $elm$core$Platform$Cmd$none);
+						var who = _Utils_eq(model.a, $author$project$Main$LinkLinked) ? 'phone swing' : 'your swing';
+						var speedNow = $elm$core$Basics$sqrt(((s.ba * s.ba) + (s.bb * s.bb)) + (s.bc * s.bc));
+						var _v6 = A2($author$project$Tempo$step, s, model.s);
+						var det = _v6.a;
+						var found = _v6.b;
+						var base = _Utils_update(
+							model,
+							{
+								s: det,
+								F: speedNow,
+								q: model.q + 1,
+								d: _Utils_eq(model.a, $author$project$Main$LinkLinked) ? model.d : 2
+							});
+						if (!found.$) {
+							if (!found.a.$) {
+								var r = found.a;
+								var swing = r.a;
+								var withResult = A3($author$project$Main$record, who, r, base);
+								return _Utils_Tuple2(
+									_Utils_update(
+										withResult,
+										{
+											v: $elm$core$Maybe$Just(
+												{T: swing.aM - 300, z: swing.z, U: 'replay of ' + who, u: swing.u, X: _List_Nil, ai: swing.z + 700, ae: swing.aM})
+										}),
+									$elm$core$Platform$Cmd$none);
+							} else {
+								var r = found.a;
+								return _Utils_Tuple2(
+									A3($author$project$Main$record, who, r, base),
+									$elm$core$Platform$Cmd$none);
+							}
+						} else {
+							return _Utils_Tuple2(base, $elm$core$Platform$Cmd$none);
+						}
 					}
 				}
 			case 3:
@@ -6604,7 +6774,7 @@ var $author$project$Main$update = F2(
 						return _Utils_Tuple2(
 							_Utils_update(
 								model,
-								{l: $author$project$Tempo$idle, G: 0, f: 2}),
+								{s: $author$project$Tempo$idle, q: 0, d: 2}),
 							A2(
 								$elm$core$Task$perform,
 								function (_v9) {
@@ -6615,38 +6785,97 @@ var $author$project$Main$update = F2(
 						return _Utils_Tuple2(
 							_Utils_update(
 								model,
-								{f: 3}),
+								{d: 3}),
 							$elm$core$Platform$Cmd$none);
 					default:
 						return _Utils_Tuple2(
 							_Utils_update(
 								model,
-								{f: 4}),
+								{d: 4}),
 							$elm$core$Platform$Cmd$none);
 				}
 			case 4:
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{f: 1}),
+						{d: 1}),
 					$elm$core$Platform$Cmd$none);
 			case 5:
-				return ((model.f === 2) && (!model.G)) ? _Utils_Tuple2(
+				return ((model.d === 2) && (!model.q)) ? _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{f: 5}),
-					$elm$core$Platform$Cmd$none) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
+						{d: 5}),
+					(model.Z === 1) ? $author$project$Main$pairOut(
+						{r: 'status', i: 'nodata'}) : $elm$core$Platform$Cmd$none) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
+			case 7:
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{a: $author$project$Main$LinkPreparing, s: $author$project$Tempo$idle, h: '', P: '', k: 0, l: false}),
+					$author$project$Main$pairOut(
+						{r: 'invite', i: ''}));
+			case 8:
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{a: $author$project$Main$LinkIdle, s: $author$project$Tempo$idle, h: '', k: 0, l: false}),
+					$author$project$Main$pairOut(
+						{r: 'close', i: ''}));
+			case 9:
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{h: ''}),
+					$author$project$Main$pairOut(
+						{r: 'scan', i: ''}));
+			case 10:
+				return _Utils_Tuple2(
+					model,
+					$author$project$Main$pairOut(
+						{r: 'stop-scan', i: ''}));
+			case 11:
+				var text = msg.a;
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{P: text}),
+					$elm$core$Platform$Cmd$none);
+			case 12:
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{h: ''}),
+					$author$project$Main$pairOut(
+						{r: 'accept', i: model.P}));
+			case 13:
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{h: 'Link copied. Open it on the phone.'}),
+					$author$project$Main$pairOut(
+						{r: 'copy-invite', i: ''}));
+			case 14:
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{h: 'Reply code copied. Paste it on the computer.'}),
+					$author$project$Main$pairOut(
+						{r: 'copy-reply', i: ''}));
+			case 15:
+				var ev = msg.a;
+				return _Utils_Tuple2(
+					A2($author$project$Main$pairEvent, ev, model),
+					$elm$core$Platform$Cmd$none);
 			case 6:
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{x: _List_Nil}),
+						{E: _List_Nil}),
 					$elm$core$Platform$Cmd$none);
 			default:
 				return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 		}
 	});
-var $elm$json$Json$Encode$string = _Json_wrap;
 var $elm$html$Html$Attributes$stringProperty = F2(
 	function (key, string) {
 		return A2(
@@ -6769,12 +6998,12 @@ var $author$project$Main$meter = function (v) {
 	return '[' + (A2($elm$core$String$repeat, n, '#') + (A2($elm$core$String$repeat, 16 - n, '.') + ']'));
 };
 var $author$project$Main$phaseLine = function (model) {
-	var _v0 = model.o;
+	var _v0 = model.v;
 	if (!_v0.$) {
 		var pb = _v0.a;
-		return '> ' + (model.z + ('   (' + (pb.L + ')')));
+		return '> ' + (model.H + ('   (' + (pb.U + ')')));
 	} else {
-		return (model.f === 2) ? ('> listening   turn speed ' + $author$project$Main$meter(model.W)) : ('> ' + model.z);
+		return (_Utils_eq(model.a, $author$project$Main$LinkLinked) && (model.k === 1)) ? ('> listening to your phone   turn speed ' + $author$project$Main$meter(model.F)) : ((model.d === 2) ? ('> listening   turn speed ' + $author$project$Main$meter(model.F)) : ('> ' + model.H));
 	}
 };
 var $elm$html$Html$pre = _VirtualDom_node('pre');
@@ -6828,15 +7057,15 @@ var $author$project$Main$viewExamples = function (model) {
 							_List_fromArray(
 								[
 									$elm$html$Html$Events$onClick(
-									$author$project$Main$Play(ex.V))
+									$author$project$Main$Play(ex.af))
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text('[ ' + (ex.V + (' ' + (ex.X + ' ]'))))
+									$elm$html$Html$text('[ ' + (ex.af + (' ' + (ex.ag + ' ]'))))
 								]));
 					},
 					$author$project$Example$all)),
-				model.p ? $elm$html$Html$text('') : A2(
+				model.w ? $elm$html$Html$text('') : A2(
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
@@ -6869,7 +7098,7 @@ var $author$project$History$average = function (entries) {
 				A2(
 					$elm$core$List$map,
 					function ($) {
-						return $.P;
+						return $.Y;
 					},
 					entries)) / $elm$core$List$length(entries));
 	}
@@ -6885,7 +7114,7 @@ var $author$project$History$chart = function (entries) {
 		function (level, e) {
 			var hit = _Utils_eq(
 				$elm$core$Basics$round(
-					A3($elm$core$Basics$clamp, 1, 5, e.P)),
+					A3($elm$core$Basics$clamp, 1, 5, e.Y)),
 				level);
 			return (hit ? '*' : ((level === 3) ? '=' : '.')) + ' ';
 		});
@@ -6915,7 +7144,7 @@ var $author$project$History$onTempoCount = function (entries) {
 		A2(
 			$elm$core$List$filter,
 			function (e) {
-				return $author$project$History$inBand(e.P);
+				return $author$project$History$inBand(e.Y);
 			},
 			entries));
 };
@@ -6967,7 +7196,7 @@ var $author$project$History$lines = function (entries) {
 					$elm$core$String$fromInt(n)) + ('   ' + (A2(
 					$author$project$History$padRight,
 					9,
-					$author$project$History$fmt1(e.P) + ':1') + e.X)));
+					$author$project$History$fmt1(e.Y) + ':1') + e.ag)));
 			},
 			numbered);
 		var avg = function () {
@@ -7029,9 +7258,9 @@ var $author$project$Main$viewHistory = function (model) {
 						A2(
 							$elm$core$String$join,
 							'\n',
-							$author$project$History$lines(model.x)))
+							$author$project$History$lines(model.E)))
 					])),
-				$elm$core$List$isEmpty(model.x) ? $elm$html$Html$text('') : A2(
+				$elm$core$List$isEmpty(model.E) ? $elm$html$Html$text('') : A2(
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
@@ -7063,8 +7292,455 @@ var $elm$virtual_dom$VirtualDom$attribute = F2(
 	});
 var $elm$html$Html$Attributes$attribute = $elm$virtual_dom$VirtualDom$attribute;
 var $elm$core$Basics$not = _Basics_not;
+var $author$project$Main$Connect = {$: 12};
+var $author$project$Main$CopyInvite = {$: 13};
+var $author$project$Main$Pasted = function (a) {
+	return {$: 11, a: a};
+};
+var $author$project$Main$ScanCode = {$: 9};
+var $author$project$Main$StartLink = {$: 7};
+var $author$project$Main$StopLink = {$: 8};
+var $author$project$Main$StopScan = {$: 10};
+var $elm$html$Html$canvas = _VirtualDom_node('canvas');
+var $elm$html$Html$Attributes$height = function (n) {
+	return A2(
+		_VirtualDom_attribute,
+		'height',
+		$elm$core$String$fromInt(n));
+};
+var $elm$json$Json$Encode$bool = _Json_wrap;
+var $elm$html$Html$Attributes$boolProperty = F2(
+	function (key, bool) {
+		return A2(
+			_VirtualDom_property,
+			key,
+			$elm$json$Json$Encode$bool(bool));
+	});
+var $elm$html$Html$Attributes$hidden = $elm$html$Html$Attributes$boolProperty('hidden');
+var $elm$html$Html$Events$alwaysStop = function (x) {
+	return _Utils_Tuple2(x, true);
+};
+var $elm$virtual_dom$VirtualDom$MayStopPropagation = function (a) {
+	return {$: 1, a: a};
+};
+var $elm$html$Html$Events$stopPropagationOn = F2(
+	function (event, decoder) {
+		return A2(
+			$elm$virtual_dom$VirtualDom$on,
+			event,
+			$elm$virtual_dom$VirtualDom$MayStopPropagation(decoder));
+	});
+var $elm$json$Json$Decode$at = F2(
+	function (fields, decoder) {
+		return A3($elm$core$List$foldr, $elm$json$Json$Decode$field, decoder, fields);
+	});
+var $elm$html$Html$Events$targetValue = A2(
+	$elm$json$Json$Decode$at,
+	_List_fromArray(
+		['target', 'value']),
+	$elm$json$Json$Decode$string);
+var $elm$html$Html$Events$onInput = function (tagger) {
+	return A2(
+		$elm$html$Html$Events$stopPropagationOn,
+		'input',
+		A2(
+			$elm$json$Json$Decode$map,
+			$elm$html$Html$Events$alwaysStop,
+			A2($elm$json$Json$Decode$map, tagger, $elm$html$Html$Events$targetValue)));
+};
+var $elm$html$Html$Attributes$placeholder = $elm$html$Html$Attributes$stringProperty('placeholder');
+var $author$project$Main$privacyLine = 'Motion data only goes directly between your two devices.';
+var $elm$html$Html$Attributes$rows = function (n) {
+	return A2(
+		_VirtualDom_attribute,
+		'rows',
+		$elm$core$String$fromInt(n));
+};
+var $elm$html$Html$textarea = _VirtualDom_node('textarea');
+var $elm$html$Html$Attributes$value = $elm$html$Html$Attributes$stringProperty('value');
+var $elm$html$Html$video = _VirtualDom_node('video');
+var $author$project$Main$viewNote = function (model) {
+	return $elm$core$String$isEmpty(model.h) ? $elm$html$Html$text('') : A2(
+		$elm$html$Html$div,
+		_List_fromArray(
+			[
+				$elm$html$Html$Attributes$class('prose note'),
+				$elm$html$Html$Attributes$id('note')
+			]),
+		_List_fromArray(
+			[
+				$elm$html$Html$text(model.h)
+			]));
+};
+var $elm$html$Html$Attributes$width = function (n) {
+	return A2(
+		_VirtualDom_attribute,
+		'width',
+		$elm$core$String$fromInt(n));
+};
+var $author$project$Main$viewLink = function (model) {
+	return A2(
+		$elm$html$Html$div,
+		_List_fromArray(
+			[
+				$elm$html$Html$Attributes$class('link'),
+				$elm$html$Html$Attributes$id('link')
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$elm$html$Html$pre,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('label')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('SWING WITH YOUR PHONE')
+					])),
+				function () {
+				var _v0 = model.a;
+				switch (_v0.$) {
+					case 0:
+						return A2(
+							$elm$html$Html$div,
+							_List_Nil,
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('prose')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Hold your phone like a club and swing. This screen shows the tempo, just like above. Both devices need to be on the same Wi-Fi.')
+										])),
+									A2(
+									$elm$html$Html$button,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$id('swing-with-phone'),
+											$elm$html$Html$Attributes$class('big'),
+											$elm$html$Html$Events$onClick($author$project$Main$StartLink)
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('[ SWING WITH YOUR PHONE ]')
+										]))
+								]));
+					case 1:
+						return A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('prose')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Making a code...')
+								]));
+					case 2:
+						return A2(
+							$elm$html$Html$div,
+							_List_Nil,
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('prose')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Step 1. Point the phone\'s normal camera at this code and open the link it shows.')
+										])),
+									A2(
+									$elm$html$Html$canvas,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$id('invite-qr'),
+											$elm$html$Html$Attributes$class('qr'),
+											$elm$html$Html$Attributes$width(300),
+											$elm$html$Html$Attributes$height(300),
+											A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Code for the phone')
+										]),
+									_List_Nil),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('row')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$id('copy-invite'),
+													$elm$html$Html$Events$onClick($author$project$Main$CopyInvite)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('[ copy link instead ]')
+												]))
+										])),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('prose')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Step 2. The phone then shows a reply code. Hold the phone up to this computer\'s camera.')
+										])),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('row')
+										]),
+									_List_fromArray(
+										[
+											model.l ? A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$id('stop-scan'),
+													$elm$html$Html$Events$onClick($author$project$Main$StopScan)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('[ STOP THE CAMERA ]')
+												])) : A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$id('scan'),
+													$elm$html$Html$Events$onClick($author$project$Main$ScanCode)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('[ SCAN THE PHONE\'S CODE ]')
+												]))
+										])),
+									A2(
+									$elm$html$Html$video,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$id('scan-video'),
+											$elm$html$Html$Attributes$class('scan'),
+											$elm$html$Html$Attributes$hidden(!model.l),
+											A2($elm$html$Html$Attributes$attribute, 'playsinline', ''),
+											A2($elm$html$Html$Attributes$attribute, 'muted', '')
+										]),
+									_List_Nil),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('hint')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('No camera? Copy the reply code on the phone and paste it here:')
+										])),
+									A2(
+									$elm$html$Html$textarea,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$id('reply-in'),
+											$elm$html$Html$Attributes$class('paste'),
+											$elm$html$Html$Attributes$rows(3),
+											$elm$html$Html$Attributes$placeholder('reply code'),
+											$elm$html$Html$Attributes$value(model.P),
+											$elm$html$Html$Events$onInput($author$project$Main$Pasted)
+										]),
+									_List_Nil),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('row')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$id('connect'),
+													$elm$html$Html$Events$onClick($author$project$Main$Connect)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('[ connect ]')
+												]))
+										])),
+									$author$project$Main$viewNote(model),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('row')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$id('unlink'),
+													$elm$html$Html$Events$onClick($author$project$Main$StopLink)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('[ cancel ]')
+												]))
+										]))
+								]));
+					case 3:
+						return A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('prose')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Linking the devices...')
+								]));
+					case 4:
+						return A2(
+							$elm$html$Html$div,
+							_List_Nil,
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('prose')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text(
+											function () {
+												var _v1 = model.k;
+												switch (_v1) {
+													case 0:
+														return 'Phone linked. On the phone, tap the big button to allow motion.';
+													case 1:
+														return 'Phone is sending. Hold it firmly like a club grip and swing slowly back and through. Each swing shows up above and in the history.';
+													case 2:
+														return 'The phone refused motion access. Allow motion for this site in the phone\'s browser settings, then open the link again.';
+													case 3:
+														return 'The phone\'s browser gives no motion data. Try another phone or browser.';
+													default:
+														return 'No motion data is arriving from the phone. It may have no motion sensor.';
+												}
+											}())
+										])),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('row')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$id('unlink'),
+													$elm$html$Html$Events$onClick($author$project$Main$StopLink)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('[ unlink the phone ]')
+												]))
+										]))
+								]));
+					case 5:
+						return A2(
+							$elm$html$Html$div,
+							_List_Nil,
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('prose')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('The link to the phone was lost.')
+										])),
+									A2(
+									$elm$html$Html$button,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$id('swing-with-phone'),
+											$elm$html$Html$Attributes$class('big'),
+											$elm$html$Html$Events$onClick($author$project$Main$StartLink)
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('[ TRY AGAIN ]')
+										]))
+								]));
+					default:
+						var why = _v0.a;
+						return A2(
+							$elm$html$Html$div,
+							_List_Nil,
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('prose')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text(why)
+										])),
+									A2(
+									$elm$html$Html$button,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$id('swing-with-phone'),
+											$elm$html$Html$Attributes$class('big'),
+											$elm$html$Html$Events$onClick($author$project$Main$StartLink)
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('[ TRY AGAIN ]')
+										]))
+								]));
+				}
+			}(),
+				A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('hint')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text($author$project$Main$privacyLine)
+					]))
+			]));
+};
 var $author$project$Main$viewPhone = function (model) {
-	return (!model.p) ? A2(
+	return (!model.w) ? A2(
 		$elm$html$Html$div,
 		_List_fromArray(
 			[
@@ -7091,7 +7767,8 @@ var $author$project$Main$viewPhone = function (model) {
 				_List_fromArray(
 					[
 						$elm$html$Html$text('Open this page on your phone to time your own swing. A laptop cannot feel a swing, so here you see the examples.')
-					]))
+					])),
+				$author$project$Main$viewLink(model)
 			])) : A2(
 		$elm$html$Html$div,
 		_List_fromArray(
@@ -7111,7 +7788,7 @@ var $author$project$Main$viewPhone = function (model) {
 						$elm$html$Html$text('YOUR SWING')
 					])),
 				function () {
-				var _v0 = model.f;
+				var _v0 = model.d;
 				switch (_v0) {
 					case 2:
 						return A2(
@@ -7175,7 +7852,7 @@ var $author$project$Main$viewPhone = function (model) {
 									_List_fromArray(
 										[
 											$elm$html$Html$text(
-											(model.f === 1) ? '[ asking for motion... ]' : '[ TAP TO START SWINGING ]')
+											(model.d === 1) ? '[ asking for motion... ]' : '[ TAP TO START SWINGING ]')
 										])),
 									A2(
 									$elm$html$Html$div,
@@ -7227,11 +7904,11 @@ var $author$project$Tempo$fmt2 = function (x) {
 };
 var $author$project$Tempo$timingMarks = function (s) {
 	var width = 40;
-	var total = s.D + s.E;
+	var total = s.L + s.N;
 	var back = A2(
 		$elm$core$Basics$max,
 		1,
-		$elm$core$Basics$round((s.D / total) * width));
+		$elm$core$Basics$round((s.L / total) * width));
 	var down = A2($elm$core$Basics$max, 1, width - back);
 	return _List_fromArray(
 		[
@@ -7243,17 +7920,17 @@ var $author$project$Tempo$timingMarks = function (s) {
 			A2($elm$core$Basics$max, 1, down - 3),
 			' ') + 'hit'))),
 			'|' + (A2($elm$core$String$repeat, back - 1, '-') + ('|' + (A2($elm$core$String$repeat, down - 1, '=') + '|'))),
-			'back ' + ($author$project$Tempo$fmt2(s.D) + (' s' + (A2(
+			'back ' + ($author$project$Tempo$fmt2(s.L) + (' s' + (A2(
 			$elm$core$String$repeat,
 			A2($elm$core$Basics$max, 1, back - 11),
-			' ') + ('down ' + ($author$project$Tempo$fmt2(s.E) + ' s')))))
+			' ') + ('down ' + ($author$project$Tempo$fmt2(s.N) + ' s')))))
 		]);
 };
 var $author$project$Tempo$verdict = function (r) {
 	return (r < 2.0) ? 'Very quick back. Take the club back slower.' : ((r < 2.6) ? 'A little quick back. Ease the take-back.' : ((r <= 3.4) ? 'On tempo. That is the 3:1 most good golfers swing at.' : ((r <= 4.2) ? 'A little slow back, or an easy downswing.' : 'Very slow back. Keep it flowing to the top.')));
 };
 var $author$project$Main$viewResult = function (model) {
-	var _v0 = model.M;
+	var _v0 = model.V;
 	if (_v0.$ === 1) {
 		return A2(
 			$elm$html$Html$pre,
@@ -7310,7 +7987,7 @@ var $author$project$Main$viewResult = function (model) {
 										_List_fromArray(
 											[
 												'',
-												'  TEMPO  ' + ($author$project$Main$fmt1(swing.P) + ' : 1'),
+												'  TEMPO  ' + ($author$project$Main$fmt1(swing.Y) + ' : 1'),
 												''
 											]),
 										_Utils_ap(
@@ -7319,7 +7996,7 @@ var $author$project$Main$viewResult = function (model) {
 												function (l) {
 													return '  ' + l;
 												},
-												$author$project$Tempo$ratioBar(swing.P)),
+												$author$project$Tempo$ratioBar(swing.Y)),
 											_List_fromArray(
 												['  (==== is on tempo: 2.6 to 3.4)']))))))),
 						A2(
@@ -7331,13 +8008,13 @@ var $author$project$Main$viewResult = function (model) {
 						_List_fromArray(
 							[
 								$elm$html$Html$text(
-								$author$project$Tempo$verdict(swing.P))
+								$author$project$Tempo$verdict(swing.Y))
 							]))
 					]));
 		}
 	}
 };
-var $author$project$Main$view = function (model) {
+var $author$project$Main$viewScreen = function (model) {
 	return A2(
 		$elm$html$Html$div,
 		_List_fromArray(
@@ -7379,7 +8056,7 @@ var $author$project$Main$view = function (model) {
 							A2(
 								$elm$core$String$join,
 								'\n',
-								$author$project$Main$figure(model.C)))
+								$author$project$Main$figure(model.K)))
 						])),
 					A2(
 					$elm$html$Html$pre,
@@ -7395,7 +8072,7 @@ var $author$project$Main$view = function (model) {
 					$author$project$Main$viewResult(model),
 					$author$project$Main$viewHistory(model)
 				]),
-			model.p ? _List_fromArray(
+			model.w ? _List_fromArray(
 				[
 					$author$project$Main$viewPhone(model),
 					$author$project$Main$viewExamples(model)
@@ -7405,13 +8082,292 @@ var $author$project$Main$view = function (model) {
 					$author$project$Main$viewPhone(model)
 				])));
 };
+var $author$project$Main$CopyReply = {$: 14};
+var $elm$html$Html$Attributes$readonly = $elm$html$Html$Attributes$boolProperty('readOnly');
+var $author$project$Main$viewSensorLinked = function (model) {
+	var _v0 = model.d;
+	switch (_v0) {
+		case 2:
+			return A2(
+				$elm$html$Html$div,
+				_List_Nil,
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$div,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('prose')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text('Sending. Hold the phone firmly in both hands like a club grip, screen facing you, and swing slowly back and through. Watch the computer.')
+							])),
+						A2(
+						$elm$html$Html$pre,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('phase'),
+								$elm$html$Html$Attributes$id('sending')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(
+								'  > sending   turn speed ' + $author$project$Main$meter(model.F))
+							]))
+					]));
+		case 3:
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('prose')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Motion access was refused. Allow motion for this site in your browser settings, then scan a new code.')
+					]));
+		case 4:
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('prose')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('This browser gives no motion data. Try another browser.')
+					]));
+		case 5:
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('prose')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('No motion data is arriving. This phone may have no motion sensor.')
+					]));
+		default:
+			return A2(
+				$elm$html$Html$div,
+				_List_Nil,
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$div,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('prose')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text('Linked to the computer. Clear the space around you.')
+							])),
+						A2(
+						$elm$html$Html$button,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$id('start'),
+								A2($elm$html$Html$Attributes$attribute, 'data-motion', '1'),
+								$elm$html$Html$Attributes$class('big'),
+								$elm$html$Html$Events$onClick($author$project$Main$StartPhone)
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(
+								(model.d === 1) ? '[ asking for motion... ]' : '[ TAP TO ALLOW MOTION AND START ]')
+							]))
+					]));
+	}
+};
+var $author$project$Main$viewSensor = function (model) {
+	return A2(
+		$elm$html$Html$div,
+		_List_fromArray(
+			[
+				$elm$html$Html$Attributes$class('page'),
+				$elm$html$Html$Attributes$id('sensor')
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$elm$html$Html$pre,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('head')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('SWING TEMPO\n===========\n')
+					])),
+				A2(
+				$elm$html$Html$pre,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('label')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('PHONE SENSOR')
+					])),
+				function () {
+				var _v0 = model.a;
+				switch (_v0.$) {
+					case 1:
+						return A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('prose')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Making a reply code...')
+								]));
+					case 2:
+						return A2(
+							$elm$html$Html$div,
+							_List_Nil,
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('prose')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Almost there. Hold this screen up to the computer\'s camera so it can read the code.')
+										])),
+									A2(
+									$elm$html$Html$canvas,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$id('reply-qr'),
+											$elm$html$Html$Attributes$class('qr'),
+											$elm$html$Html$Attributes$width(300),
+											$elm$html$Html$Attributes$height(300),
+											A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Reply code for the computer')
+										]),
+									_List_Nil),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('hint')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('No camera on the computer? Copy the code and paste it there:')
+										])),
+									A2(
+									$elm$html$Html$textarea,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$id('reply-out'),
+											$elm$html$Html$Attributes$class('paste'),
+											$elm$html$Html$Attributes$rows(3),
+											$elm$html$Html$Attributes$readonly(true),
+											$elm$html$Html$Attributes$value(model.ah)
+										]),
+									_List_Nil),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('row')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$id('copy-reply'),
+													$elm$html$Html$Events$onClick($author$project$Main$CopyReply)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('[ copy reply code ]')
+												]))
+										])),
+									$author$project$Main$viewNote(model)
+								]));
+					case 3:
+						return A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('prose')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Linking the devices...')
+								]));
+					case 4:
+						return $author$project$Main$viewSensorLinked(model);
+					case 5:
+						return A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('prose')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('The link to the computer was lost. Press the phone button on the computer again and scan the new code.')
+								]));
+					case 6:
+						var why = _v0.a;
+						return A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('prose')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text(why)
+								]));
+					default:
+						return $elm$html$Html$text('');
+				}
+			}(),
+				A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('hint')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text($author$project$Main$privacyLine)
+					]))
+			]));
+};
+var $author$project$Main$view = function (model) {
+	var _v0 = model.Z;
+	if (_v0 === 1) {
+		return $author$project$Main$viewSensor(model);
+	} else {
+		return $author$project$Main$viewScreen(model);
+	}
+};
 var $author$project$Main$main = $elm$browser$Browser$element(
-	{aP: $author$project$Main$init, aU: $author$project$Main$subscriptions, aX: $author$project$Main$update, aY: $author$project$Main$view});
+	{a$: $author$project$Main$init, a4: $author$project$Main$subscriptions, a7: $author$project$Main$update, a8: $author$project$Main$view});
 _Platform_export({'Main':{'init':$author$project$Main$main(
 	A2(
 		$elm$json$Json$Decode$andThen,
 		function (touch) {
-			return $elm$json$Json$Decode$succeed(
-				{p: touch});
+			return A2(
+				$elm$json$Json$Decode$andThen,
+				function (sensorRole) {
+					return $elm$json$Json$Decode$succeed(
+						{_: sensorRole, w: touch});
+				},
+				A2($elm$json$Json$Decode$field, 'sensorRole', $elm$json$Json$Decode$bool));
 		},
 		A2($elm$json$Json$Decode$field, 'touch', $elm$json$Json$Decode$bool)))(0)}});}(this));

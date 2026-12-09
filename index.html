@@ -25,36 +25,51 @@
   button:hover, button:focus { color: #fff; outline: none; }
   button.big { color: #0b0b0b; background: #9fd89f; padding: 10px 1ch; margin: 6px 0 4px; }
   .row { display: flex; flex-wrap: wrap; }
+  .qr { display: block; width: min(300px, 80vw); height: auto; background: #fff; margin: 8px 0; image-rendering: pixelated; }
+  video.scan { width: min(320px, 90vw); border: 2px solid #9fd89f; display: block; margin: 6px 0; }
+  video[hidden] { display: none; }
+  .paste {
+    display: block; width: 100%; box-sizing: border-box; font: inherit; color: #d8d8d8;
+    background: #111; border: 1px solid #444; padding: 4px; margin: 4px 0; resize: vertical;
+  }
+  .note { color: #e8c07a; }
   @media (max-width: 420px) { body { font-size: 12px; } }
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="vendor/qrcode.js"></script>
 <script src="main.js"></script>
+<script src="link.js"></script>
 <script>
   var touch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
-  var app = Elm.Main.init({ node: document.getElementById("app"), flags: { touch: touch } });
+  var sensorRole = SwingLink.sensorRole();
+  var app = Elm.Main.init({ node: document.getElementById("app"), flags: { touch: touch, sensorRole: sensorRole } });
+  SwingLink.init(app);
   var listening = false;
 
   function onMotion(e) {
     var r = e.rotationRate;
     if (!r || r.alpha == null) return;
-    app.ports.motion.send({ t: e.timeStamp, x: r.alpha || 0, y: r.beta || 0, z: r.gamma || 0 });
+    var sample = { t: e.timeStamp, x: r.alpha || 0, y: r.beta || 0, z: r.gamma || 0 };
+    app.ports.motion.send(sample);
+    SwingLink.sample(sample);   // on a linked phone: also sent on to the computer
   }
 
   function startListening() {
     if (!listening) { window.addEventListener("devicemotion", onMotion); listening = true; }
     app.ports.sensor.send("on");
+    SwingLink.status("on");
   }
 
   // Motion access must be asked for straight from the tap (iPhone rule).
   document.addEventListener("click", function (e) {
     if (!e.target.closest || !e.target.closest("[data-motion]")) return;
-    if (typeof DeviceMotionEvent === "undefined") { app.ports.sensor.send("unsupported"); return; }
+    if (typeof DeviceMotionEvent === "undefined") { app.ports.sensor.send("unsupported"); SwingLink.status("unsupported"); return; }
     if (typeof DeviceMotionEvent.requestPermission === "function") {
       DeviceMotionEvent.requestPermission().then(function (state) {
-        if (state === "granted") startListening(); else app.ports.sensor.send("denied");
-      }).catch(function () { app.ports.sensor.send("denied"); });
+        if (state === "granted") startListening(); else { app.ports.sensor.send("denied"); SwingLink.status("denied"); }
+      }).catch(function () { app.ports.sensor.send("denied"); SwingLink.status("denied"); });
     } else {
       startListening();
     }

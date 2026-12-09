@@ -4,10 +4,11 @@ import Browser
 import Browser.Events
 import Example exposing (Example)
 import History
-import Html exposing (Html, button, div, pre, text)
-import Html.Attributes exposing (attribute, class, id)
-import Html.Events exposing (onClick)
+import Html exposing (Html, button, canvas, div, pre, text, textarea, video)
+import Html.Attributes exposing (attribute, class, height, hidden, id, placeholder, readonly, rows, value, width)
+import Html.Events exposing (onClick, onInput)
 import Json.Decode as D
+import Json.Encode as E
 import Process
 import Task
 import Tempo exposing (Sample, Swing)
@@ -17,6 +18,16 @@ port motion : (Sample -> msg) -> Sub msg
 
 
 port sensor : (String -> msg) -> Sub msg
+
+
+{-| Commands for the phone link, which the page script carries out.
+-}
+port pairOut : { cmd : String, text : String } -> Cmd msg
+
+
+{-| News from the phone link: ready, linking, linked, lost, failed, ...
+-}
+port pairIn : ({ kind : String, text : String } -> msg) -> Sub msg
 
 
 main : Program Flags Model Msg
@@ -34,7 +45,39 @@ main =
 
 
 type alias Flags =
-    { touch : Bool }
+    { touch : Bool
+    , sensorRole : Bool
+    }
+
+
+{-| The same page plays two parts: the screen that shows the result, or the
+phone that only senses the swing and streams it.
+-}
+type Role
+    = Screen
+    | PhoneSensor
+
+
+{-| How far the phone link has got.
+-}
+type Link
+    = LinkIdle
+    | LinkPreparing
+    | LinkReady
+    | LinkLinking
+    | LinkLinked
+    | LinkLost
+    | LinkFailed String
+
+
+{-| What the phone says about its motion sensor.
+-}
+type PhoneState
+    = PhoneWaiting
+    | PhoneListening
+    | PhoneDenied
+    | PhoneUnsupported
+    | PhoneNoData
 
 
 type Sensor
@@ -59,8 +102,16 @@ type alias Playback =
 
 type alias Model =
     { touch : Bool
+    , role : Role
+    , link : Link
+    , phone : PhoneState
+    , scanning : Bool
+    , pasted : String
+    , note : String
+    , replyCode : String
     , sensor : Sensor
     , detector : Tempo.Detector
+    , live : Tempo.Detector
     , samplesSeen : Int
     , liveSpeed : Float
     , playback : Maybe Playback
@@ -74,8 +125,26 @@ type alias Model =
 init : Flags -> ( Model, Cmd Msg )
 init flags =
     ( { touch = flags.touch
+      , role =
+            if flags.sensorRole then
+                PhoneSensor
+
+            else
+                Screen
+      , link =
+            if flags.sensorRole then
+                LinkPreparing
+
+            else
+                LinkIdle
+      , phone = PhoneWaiting
+      , scanning = False
+      , pasted = ""
+      , note = ""
+      , replyCode = ""
       , sensor = Off
       , detector = Tempo.idle
+      , live = Tempo.idle
       , samplesSeen = 0
       , liveSpeed = 0
       , playback = Nothing
@@ -84,7 +153,7 @@ init flags =
       , angle = 0
       , phase = "address"
       }
-    , if flags.touch then
+    , if flags.touch || flags.sensorRole then
         Cmd.none
 
       else
@@ -104,6 +173,15 @@ type Msg
     | StartPhone
     | CheckData
     | ClearHistory
+    | StartLink
+    | StopLink
+    | ScanCode
+    | StopScan
+    | Pasted String
+    | Connect
+    | CopyInvite
+    | CopyReply
+    | Pair { kind : String, text : String }
     | Ignore
 
 
@@ -187,35 +265,56 @@ update msg model =
                         )
 
         Motion s ->
-            if model.sensor /= On && model.sensor /= NoData then
+            if model.role == PhoneSensor then
+                ( { model
+                    | samplesSeen = model.samplesSeen + 1
+                    , liveSpeed = sqrt (s.x * s.x + s.y * s.y + s.z * s.z)
+                    , sensor = On
+                  }
+                , Cmd.none
+                )
+
+            else if model.sensor /= On && model.sensor /= NoData && model.link /= LinkLinked then
                 ( model, Cmd.none )
 
             else
                 let
                     ( det, found ) =
-                        Tempo.step s model.detector
+                        Tempo.step s model.live
 
                     speedNow =
                         sqrt (s.x * s.x + s.y * s.y + s.z * s.z)
 
                     base =
                         { model
-                            | detector = det
+                            | live = det
                             , samplesSeen = model.samplesSeen + 1
                             , liveSpeed = speedNow
-                            , sensor = On
+                            , sensor =
+                                if model.link == LinkLinked then
+                                    model.sensor
+
+                                else
+                                    On
                         }
+
+                    who =
+                        if model.link == LinkLinked then
+                            "phone swing"
+
+                        else
+                            "your swing"
                 in
                 case found of
                     Just ((Ok swing) as r) ->
                         let
                             withResult =
-                                record "your swing" r base
+                                record who r base
                         in
                         ( { withResult
                             | playback =
                                 Just
-                                    { label = "replay of your swing"
+                                    { label = "replay of " ++ who
                                     , clock = swing.start - 300
                                     , until = swing.hit + 700
                                     , path = swing.path
@@ -228,7 +327,7 @@ update msg model =
                         )
 
                     Just r ->
-                        ( record "your swing" r base, Cmd.none )
+                        ( record who r base, Cmd.none )
 
                     Nothing ->
                         ( base, Cmd.none )
@@ -236,7 +335,7 @@ update msg model =
         SensorStatus status ->
             case status of
                 "on" ->
-                    ( { model | sensor = On, samplesSeen = 0, detector = Tempo.idle }
+                    ( { model | sensor = On, samplesSeen = 0, live = Tempo.idle }
                     , Process.sleep 2500 |> Task.perform (\_ -> CheckData)
                     )
 
@@ -251,16 +350,116 @@ update msg model =
 
         CheckData ->
             if model.sensor == On && model.samplesSeen == 0 then
-                ( { model | sensor = NoData }, Cmd.none )
+                ( { model | sensor = NoData }
+                , if model.role == PhoneSensor then
+                    pairOut { cmd = "status", text = "nodata" }
+
+                  else
+                    Cmd.none
+                )
 
             else
                 ( model, Cmd.none )
+
+        StartLink ->
+            ( { model | link = LinkPreparing, phone = PhoneWaiting, scanning = False, pasted = "", note = "", live = Tempo.idle }
+            , pairOut { cmd = "invite", text = "" }
+            )
+
+        StopLink ->
+            ( { model | link = LinkIdle, phone = PhoneWaiting, scanning = False, note = "", live = Tempo.idle }
+            , pairOut { cmd = "close", text = "" }
+            )
+
+        ScanCode ->
+            ( { model | note = "" }, pairOut { cmd = "scan", text = "" } )
+
+        StopScan ->
+            ( model, pairOut { cmd = "stop-scan", text = "" } )
+
+        Pasted text ->
+            ( { model | pasted = text }, Cmd.none )
+
+        Connect ->
+            ( { model | note = "" }, pairOut { cmd = "accept", text = model.pasted } )
+
+        CopyInvite ->
+            ( { model | note = "Link copied. Open it on the phone." }, pairOut { cmd = "copy-invite", text = "" } )
+
+        CopyReply ->
+            ( { model | note = "Reply code copied. Paste it on the computer." }, pairOut { cmd = "copy-reply", text = "" } )
+
+        Pair ev ->
+            ( pairEvent ev model, Cmd.none )
 
         ClearHistory ->
             ( { model | history = [] }, Cmd.none )
 
         Ignore ->
             ( model, Cmd.none )
+
+
+pairEvent : { kind : String, text : String } -> Model -> Model
+pairEvent ev model =
+    case ev.kind of
+        "ready" ->
+            if model.link == LinkPreparing then
+                { model | link = LinkReady, replyCode = ev.text, note = "" }
+
+            else
+                model
+
+        "linking" ->
+            { model | link = LinkLinking, note = "" }
+
+        "linked" ->
+            { model | link = LinkLinked, scanning = False, note = "", phone = PhoneWaiting, live = Tempo.idle, samplesSeen = 0 }
+
+        "lost" ->
+            if model.link == LinkIdle then
+                model
+
+            else
+                { model | link = LinkLost, scanning = False, phone = PhoneWaiting }
+
+        "failed" ->
+            if model.link == LinkLinked then
+                { model | link = LinkLost, scanning = False, phone = PhoneWaiting }
+
+            else
+                { model | link = LinkFailed ev.text, scanning = False }
+
+        "bad-code" ->
+            { model | note = ev.text, link = LinkReady }
+
+        "scan-on" ->
+            { model | scanning = True }
+
+        "scan-off" ->
+            { model | scanning = False }
+
+        "scan-failed" ->
+            { model | scanning = False, note = "No camera available. Copy the reply code on the phone and paste it below instead." }
+
+        "phone" ->
+            case ev.text of
+                "on" ->
+                    { model | phone = PhoneListening, live = Tempo.idle, samplesSeen = 0 }
+
+                "denied" ->
+                    { model | phone = PhoneDenied }
+
+                "unsupported" ->
+                    { model | phone = PhoneUnsupported }
+
+                "nodata" ->
+                    { model | phone = PhoneNoData }
+
+                _ ->
+                    model
+
+        _ ->
+            model
 
 
 shortName : String -> String
@@ -354,6 +553,7 @@ subscriptions model =
     Sub.batch
         [ motion Motion
         , sensor SensorStatus
+        , pairIn Pair
         , Browser.Events.onKeyDown (D.map keyMsg (D.field "key" D.string))
         , case model.playback of
             Just _ ->
@@ -390,6 +590,16 @@ keyMsg key =
 
 view : Model -> Html Msg
 view model =
+    case model.role of
+        PhoneSensor ->
+            viewSensor model
+
+        Screen ->
+            viewScreen model
+
+
+viewScreen : Model -> Html Msg
+viewScreen model =
     div [ class "page" ]
         ([ pre [ class "head" ]
             [ text "SWING TEMPO\n===========\n" ]
@@ -433,7 +643,10 @@ phaseLine model =
             "> " ++ model.phase ++ "   (" ++ pb.label ++ ")"
 
         Nothing ->
-            if model.sensor == On then
+            if model.link == LinkLinked && model.phone == PhoneListening then
+                "> listening to your phone   turn speed " ++ meter model.liveSpeed
+
+            else if model.sensor == On then
                 "> listening   turn speed " ++ meter model.liveSpeed
 
             else
@@ -494,6 +707,7 @@ viewPhone model =
         div [ class "phone" ]
             [ pre [ class "label" ] [ text "ON A PHONE" ]
             , div [ class "prose" ] [ text "Open this page on your phone to time your own swing. A laptop cannot feel a swing, so here you see the examples." ]
+            , viewLink model
             ]
 
     else
@@ -632,3 +846,166 @@ figure angle =
     in
     List.range 0 (figH - 1)
         |> List.map (\y -> String.fromList (List.map (\x -> charAt x y) (List.range 0 (figW - 1))))
+
+
+privacyLine : String
+privacyLine =
+    "Motion data only goes directly between your two devices."
+
+
+viewLink : Model -> Html Msg
+viewLink model =
+    div [ class "link", id "link" ]
+        [ pre [ class "label" ] [ text "SWING WITH YOUR PHONE" ]
+        , case model.link of
+            LinkIdle ->
+                div []
+                    [ div [ class "prose" ] [ text "Hold your phone like a club and swing. This screen shows the tempo, just like above. Both devices need to be on the same Wi-Fi." ]
+                    , button [ id "swing-with-phone", class "big", onClick StartLink ] [ text "[ SWING WITH YOUR PHONE ]" ]
+                    ]
+
+            LinkPreparing ->
+                div [ class "prose" ] [ text "Making a code..." ]
+
+            LinkReady ->
+                div []
+                    [ div [ class "prose" ] [ text "Step 1. Point the phone's normal camera at this code and open the link it shows." ]
+                    , canvas [ id "invite-qr", class "qr", width 300, height 300, attribute "aria-label" "Code for the phone" ] []
+                    , div [ class "row" ] [ button [ id "copy-invite", onClick CopyInvite ] [ text "[ copy link instead ]" ] ]
+                    , div [ class "prose" ] [ text "Step 2. The phone then shows a reply code. Hold the phone up to this computer's camera." ]
+                    , div [ class "row" ]
+                        [ if model.scanning then
+                            button [ id "stop-scan", onClick StopScan ] [ text "[ STOP THE CAMERA ]" ]
+
+                          else
+                            button [ id "scan", onClick ScanCode ] [ text "[ SCAN THE PHONE'S CODE ]" ]
+                        ]
+                    , video [ id "scan-video", class "scan", hidden (not model.scanning), attribute "playsinline" "", attribute "muted" "" ] []
+                    , div [ class "hint" ] [ text "No camera? Copy the reply code on the phone and paste it here:" ]
+                    , textarea [ id "reply-in", class "paste", rows 3, placeholder "reply code", value model.pasted, onInput Pasted ] []
+                    , div [ class "row" ] [ button [ id "connect", onClick Connect ] [ text "[ connect ]" ] ]
+                    , viewNote model
+                    , div [ class "row" ] [ button [ id "unlink", onClick StopLink ] [ text "[ cancel ]" ] ]
+                    ]
+
+            LinkLinking ->
+                div [ class "prose" ] [ text "Linking the devices..." ]
+
+            LinkLinked ->
+                div []
+                    [ div [ class "prose" ]
+                        [ text
+                            (case model.phone of
+                                PhoneWaiting ->
+                                    "Phone linked. On the phone, tap the big button to allow motion."
+
+                                PhoneListening ->
+                                    "Phone is sending. Hold it firmly like a club grip and swing slowly back and through. Each swing shows up above and in the history."
+
+                                PhoneDenied ->
+                                    "The phone refused motion access. Allow motion for this site in the phone's browser settings, then open the link again."
+
+                                PhoneUnsupported ->
+                                    "The phone's browser gives no motion data. Try another phone or browser."
+
+                                PhoneNoData ->
+                                    "No motion data is arriving from the phone. It may have no motion sensor."
+                            )
+                        ]
+                    , div [ class "row" ] [ button [ id "unlink", onClick StopLink ] [ text "[ unlink the phone ]" ] ]
+                    ]
+
+            LinkLost ->
+                div []
+                    [ div [ class "prose" ] [ text "The link to the phone was lost." ]
+                    , button [ id "swing-with-phone", class "big", onClick StartLink ] [ text "[ TRY AGAIN ]" ]
+                    ]
+
+            LinkFailed why ->
+                div []
+                    [ div [ class "prose" ] [ text why ]
+                    , button [ id "swing-with-phone", class "big", onClick StartLink ] [ text "[ TRY AGAIN ]" ]
+                    ]
+        , div [ class "hint" ] [ text privacyLine ]
+        ]
+
+
+viewNote : Model -> Html Msg
+viewNote model =
+    if String.isEmpty model.note then
+        text ""
+
+    else
+        div [ class "prose note", id "note" ] [ text model.note ]
+
+
+{-| The page as the phone sees it after scanning the code: only a sensor.
+-}
+viewSensor : Model -> Html Msg
+viewSensor model =
+    div [ class "page", id "sensor" ]
+        [ pre [ class "head" ] [ text "SWING TEMPO\n===========\n" ]
+        , pre [ class "label" ] [ text "PHONE SENSOR" ]
+        , case model.link of
+            LinkPreparing ->
+                div [ class "prose" ] [ text "Making a reply code..." ]
+
+            LinkReady ->
+                div []
+                    [ div [ class "prose" ] [ text "Almost there. Hold this screen up to the computer's camera so it can read the code." ]
+                    , canvas [ id "reply-qr", class "qr", width 300, height 300, attribute "aria-label" "Reply code for the computer" ] []
+                    , div [ class "hint" ] [ text "No camera on the computer? Copy the code and paste it there:" ]
+                    , textarea [ id "reply-out", class "paste", rows 3, readonly True, value model.replyCode ] []
+                    , div [ class "row" ] [ button [ id "copy-reply", onClick CopyReply ] [ text "[ copy reply code ]" ] ]
+                    , viewNote model
+                    ]
+
+            LinkLinking ->
+                div [ class "prose" ] [ text "Linking the devices..." ]
+
+            LinkLinked ->
+                viewSensorLinked model
+
+            LinkLost ->
+                div [ class "prose" ] [ text "The link to the computer was lost. Press the phone button on the computer again and scan the new code." ]
+
+            LinkFailed why ->
+                div [ class "prose" ] [ text why ]
+
+            LinkIdle ->
+                text ""
+        , div [ class "hint" ] [ text privacyLine ]
+        ]
+
+
+viewSensorLinked : Model -> Html Msg
+viewSensorLinked model =
+    case model.sensor of
+        On ->
+            div []
+                [ div [ class "prose" ] [ text "Sending. Hold the phone firmly in both hands like a club grip, screen facing you, and swing slowly back and through. Watch the computer." ]
+                , pre [ class "phase", id "sending" ] [ text ("  > sending   turn speed " ++ meter model.liveSpeed) ]
+                ]
+
+        Denied ->
+            div [ class "prose" ] [ text "Motion access was refused. Allow motion for this site in your browser settings, then scan a new code." ]
+
+        Unsupported ->
+            div [ class "prose" ] [ text "This browser gives no motion data. Try another browser." ]
+
+        NoData ->
+            div [ class "prose" ] [ text "No motion data is arriving. This phone may have no motion sensor." ]
+
+        _ ->
+            div []
+                [ div [ class "prose" ] [ text "Linked to the computer. Clear the space around you." ]
+                , button [ id "start", attribute "data-motion" "1", class "big", onClick StartPhone ]
+                    [ text
+                        (if model.sensor == Asking then
+                            "[ asking for motion... ]"
+
+                         else
+                            "[ TAP TO ALLOW MOTION AND START ]"
+                        )
+                    ]
+                ]
